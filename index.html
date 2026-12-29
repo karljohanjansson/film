@@ -185,14 +185,9 @@
       box-shadow: 0 24px 50px -15px rgba(0, 0, 0, 0.85), 0 0 38px -8px var(--card-glow, rgba(212, 175, 55, 0.25));
     }
 
-    /* Gör affischkort lite högre på höga mobilskärmar när plats finns */
+    /* Affischkort med exakt 1:1-proportion mot SVG så hela bilden alltid syns */
     .film-card-poster {
       aspect-ratio: 20 / 17;
-    }
-    @media (max-width: 639px) and (min-height: 740px) {
-      .film-card-poster {
-        aspect-ratio: 1 / 1;
-      }
     }
     @media (min-width: 640px) {
       .film-card-poster {
@@ -429,51 +424,53 @@
   </div>
 
   <!-- 4. VISNINGSRUMMET (DETALJMODAL) -->
-  <div id="filmModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+  <div id="filmModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md touch-none overscroll-none">
     <div class="relative w-full max-w-4xl max-h-[90dvh] overflow-hidden bg-cinema-surface border border-white/15 rounded-3xl shadow-2xl animate-fade-up flex flex-col">
       <!-- Stängknapp -->
       <button onclick="closeFilmModal()" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 hover:bg-black/90 border border-white/15 flex items-center justify-center text-cinema-ivory transition" aria-label="Stäng">
         ✕
       </button>
 
-      <div class="overflow-y-auto flex-1 overscroll-contain">
+      <div class="overflow-hidden flex-1 flex flex-col">
         <!-- Affisch i modalen (växer i höjd när skärmplats finns) -->
-        <div id="modalPosterWrap" class="w-full h-[clamp(220px,38dvh,420px)] bg-cinema-black overflow-hidden relative rounded-t-3xl">
+        <div id="modalPosterWrap" class="w-full h-[clamp(185px,34dvh,380px)] shrink-0 bg-cinema-black overflow-hidden relative rounded-t-3xl">
           <!-- Procedural SVG affisch -->
         </div>
 
         <!-- Innehåll -->
-        <div class="p-4 sm:p-7 lg:p-8">
-          <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-2.5 sm:mb-3 font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase">
-            <span id="modalYearText" class="text-cinema-gold">1966</span>
-            <div class="flex items-center gap-2 text-cinema-muted">
-              <span id="modalGenre">Drama</span>
-              <span class="text-white/25">•</span>
-              <span id="modalRuntime">85 min</span>
+        <div class="p-4 sm:p-7 lg:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-2 sm:mb-3 font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase">
+              <span id="modalYearText" class="text-cinema-gold">1966</span>
+              <div class="flex items-center gap-2 text-cinema-muted">
+                <span id="modalGenre">Drama</span>
+                <span class="text-white/25">•</span>
+                <span id="modalRuntime">85 min</span>
+              </div>
             </div>
+
+            <h3 id="modalTitle" class="font-serif text-2xl sm:text-5xl text-cinema-ivory font-semibold leading-tight">Persona</h3>
+            <p class="mt-1 sm:mt-1.5 text-xs sm:text-base text-cinema-goldLight font-medium">
+              Regi: <span id="modalDirector" class="text-cinema-ivory">Ingmar Bergman</span>
+            </p>
+
+            <p id="modalDesc" class="mt-3 sm:mt-5 text-sm sm:text-lg text-cinema-ivory/85 font-serif italic leading-relaxed border-l-2 border-cinema-gold/60 pl-4 sm:pl-5 line-clamp-4 sm:line-clamp-none">
+              <!-- Poetisk svensk beskrivning -->
+            </p>
           </div>
 
-          <h3 id="modalTitle" class="font-serif text-2xl sm:text-5xl text-cinema-ivory font-semibold leading-tight">Persona</h3>
-          <p class="mt-1 sm:mt-1.5 text-xs sm:text-base text-cinema-goldLight font-medium">
-            Regi: <span id="modalDirector" class="text-cinema-ivory">Ingmar Bergman</span>
-          </p>
-
-          <p id="modalDesc" class="mt-3.5 sm:mt-5 text-sm sm:text-lg text-cinema-ivory/85 font-serif italic leading-relaxed border-l-2 border-cinema-gold/60 pl-4 sm:pl-5">
-            <!-- Poetisk svensk beskrivning -->
-          </p>
-
           <!-- Streama eller hyr filmen -->
-          <div class="mt-4 pt-4 sm:mt-6 sm:pt-5 border-t border-white/10">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3">
+          <div class="mt-4 pt-3.5 sm:mt-6 sm:pt-5 border-t border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
               <span class="font-mono text-[10px] tracking-[0.22em] text-cinema-gold uppercase">Streama eller hyr filmen</span>
             </div>
-            <div id="modalStreamingLinks" class="flex flex-nowrap items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar">
+            <div id="modalStreamingLinks" class="flex flex-nowrap items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar" style="touch-action: pan-x;">
               <!-- Genereras via JS -->
             </div>
           </div>
 
           <!-- Lägg till i Min Repertoar -->
-          <div class="mt-4 pt-4 sm:mt-6 sm:pt-5 border-t border-white/10 flex items-center justify-end">
+          <div class="mt-4 pt-3.5 sm:mt-6 sm:pt-5 border-t border-white/10 flex items-center justify-end">
             <button id="modalRepertoireBtn" onclick="toggleCurrentModalRepertoire()" class="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-cinema-gold hover:bg-cinema-goldLight text-cinema-black font-medium text-xs uppercase tracking-wider transition flex items-center gap-2">
               <!-- Text sätts via JS -->
             </button>
@@ -1798,7 +1795,7 @@
       }
 
       return `
-        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <radialGradient id="${uid}-rad" cx="50%" cy="38%" r="72%">
               <stop offset="0%" stop-color="${c2}"/>
@@ -1823,9 +1820,6 @@
           <text x="26" y="36" fill="#f5f2eb" fill-opacity="0.65" font-family="'JetBrains Mono', monospace" font-size="${isWide ? 11 : 10}" letter-spacing="2.5">
             ${isModal ? `LUMIÈRE • ${film.year}` : `LUMIÈRE • ${film.year} • #${film.rank}`}
           </text>
-          ${isModal ? '' : `<text x="${w - 26}" y="36" text-anchor="end" fill="${c1}" font-family="'JetBrains Mono', monospace" font-size="${isWide ? 11 : 10}" letter-spacing="2">
-            35MM
-          </text>`}
 
           <!-- Botten-gradient för läsbarhet -->
           <rect x="0" y="${h * 0.65}" width="${w}" height="${h * 0.35}" fill="url(#${uid}-lin)" opacity="0.15"/>
@@ -1896,44 +1890,28 @@
 
     function renderStreamingBadges(film, size = 'sm', maxCount = 4) {
       const links = getStreamingLinksForFilm(film).slice(0, maxCount);
+      const textCls = size === 'lg'
+        ? 'font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase'
+        : 'font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase';
+
       if (links.length === 0) {
         const msg = film.year >= 2025
           ? 'Ej släppt på svensk streaming ännu'
           : 'Ej på svensk streaming just nu';
-        if (size === 'lg') {
-          return `<span class="font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase text-cinema-muted/80">${msg}</span>`;
-        }
-        return `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/10 text-[10px] font-mono text-cinema-muted/80">${msg}</span>`;
+        return `<span class="${textCls} text-cinema-muted/80">${msg}</span>`;
       }
 
-      if (size === 'lg') {
-        return links.map((link, idx) => `
-          ${idx > 0 ? '<span class="text-white/25 shrink-0 select-none">•</span>' : ''}
-          <a
-            href="${escapeHTML(link.href)}"
-            target="_blank"
-            rel="noopener noreferrer"
-            onclick="event.stopPropagation()"
-            class="inline-flex items-center shrink-0 whitespace-nowrap py-0.5 font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase text-cinema-ivory hover:text-cinema-goldLight transition"
-            title="Se ${escapeHTML(film.title)} på ${link.name}"
-          >
-            ${link.name}
-          </a>
-        `).join('');
-      }
-
-      const cls = 'inline-flex items-center shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-cinema-gold/15 border border-white/10 hover:border-cinema-gold/40 text-[10px] font-mono text-cinema-ivory/85 hover:text-cinema-goldLight transition';
-
-      return links.map(link => `
+      return links.map((link, idx) => `
+        ${idx > 0 ? '<span class="text-white/25 shrink-0 select-none">•</span>' : ''}
         <a
           href="${escapeHTML(link.href)}"
           target="_blank"
           rel="noopener noreferrer"
           onclick="event.stopPropagation()"
-          class="${cls}"
+          class="inline-flex items-center shrink-0 whitespace-nowrap py-0.5 ${textCls} text-cinema-ivory/90 hover:text-cinema-goldLight transition"
           title="Se ${escapeHTML(film.title)} på ${link.name}"
         >
-          <span>${link.name}</span>
+          ${link.name}
         </a>
       `).join('');
     }
@@ -2174,7 +2152,7 @@
           onclick="openFilmModal('${film.id}')"
           class="film-card cursor-pointer rounded-3xl overflow-hidden bg-cinema-card border border-white/10 grid grid-cols-1 lg:grid-cols-12"
         >
-          <div class="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[440px] bg-cinema-black overflow-hidden">
+          <div class="lg:col-span-7 relative aspect-[16/10] bg-cinema-black overflow-hidden">
             ${renderPosterSVG(film, true, 400, 640)}
             <div class="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 rounded-full bg-cinema-black/75 backdrop-blur-md border border-cinema-gold/50 font-mono text-[10px] tracking-[0.2em] text-cinema-gold uppercase">
               #1 • Årets Mästerverk
@@ -2211,7 +2189,7 @@
             </div>
 
             <div class="space-y-3 sm:space-y-4 pt-3 sm:pt-4 border-t border-white/10">
-              <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div class="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar">
                 ${renderStreamingBadges(film, 'sm', 4)}
               </div>
               <div class="flex items-center justify-end">
@@ -2224,9 +2202,7 @@
     }
 
     function getCardPosterHeight() {
-      if (window.innerWidth >= 640) return 500;
-      if (window.innerHeight >= 740) return 400;
-      return 340;
+      return window.innerWidth >= 640 ? 500 : 340;
     }
 
     function renderFilmCard(film, showYear = false) {
@@ -2268,7 +2244,7 @@
               </p>
             </div>
 
-            <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar">
               ${renderStreamingBadges(film, 'sm', 3)}
             </div>
           </div>
@@ -2440,9 +2416,32 @@
       wrap.innerHTML = renderPosterSVG(film, true, targetH, targetW, true);
     }
 
+    let savedModalScrollY = 0;
+
+    function lockPageScroll() {
+      savedModalScrollY = window.scrollY || window.pageYOffset || 0;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${savedModalScrollY}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+    }
+
+    function unlockPageScroll() {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      window.scrollTo({ top: savedModalScrollY, behavior: 'instant' });
+    }
+
     function openFilmModal(filmId) {
       const film = getFilmById(filmId);
       if (!film) return;
+      const wasOpen = Boolean(state.modalFilmId);
       state.modalFilmId = filmId;
 
       document.getElementById('modalYearText').textContent = film.year;
@@ -2458,18 +2457,18 @@
       const modal = document.getElementById('filmModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
+      if (!wasOpen) lockPageScroll();
 
       renderModalPoster(film);
     }
 
     function closeFilmModal() {
       const modal = document.getElementById('filmModal');
-      if (!modal) return;
+      if (!modal || !state.modalFilmId) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       state.modalFilmId = null;
-      document.body.style.overflow = '';
+      unlockPageScroll();
     }
 
     function updateModalRepertoireButton() {
@@ -2690,12 +2689,22 @@
         });
       }
 
-      // Stäng modal vid klick utanför
+      // Stäng modal vid klick utanför + blockera all vertikal skroll när modalen är öppen
       const filmModal = document.getElementById('filmModal');
       if (filmModal) {
         filmModal.addEventListener('click', e => {
           if (e.target.id === 'filmModal') closeFilmModal();
         });
+        filmModal.addEventListener('wheel', e => {
+          if (!e.target.closest('#modalStreamingLinks')) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+        filmModal.addEventListener('touchmove', e => {
+          if (!e.target.closest('#modalStreamingLinks')) {
+            e.preventDefault();
+          }
+        }, { passive: false });
       }
 
       // Tangentbordsnavigering (← / → för tidslinjen, Escape för modal/panel)
