@@ -321,14 +321,14 @@
 
     <!-- 3. ÅRSFOKUS (DE 10 BÄSTA FILMERNA FÖR VALT ÅR) -->
     <section id="yearViewContainer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-      <!-- Epok -->
+      <!-- Filmårets sammanfattning -->
       <div class="mb-8 pb-6 border-b border-white/10">
         <div class="mb-2.5">
-          <span id="yearEraDecade" class="block font-mono text-xs tracking-[0.22em] text-cinema-gold uppercase">1960-TALET</span>
-          <span id="yearEraSubtitle" class="block font-mono text-[11px] tracking-[0.18em] text-cinema-muted uppercase mt-1">NYA VÅGEN &amp; MODERNISM</span>
+          <span id="yearEraDecade" class="block font-mono text-xs tracking-[0.22em] text-cinema-gold uppercase">FILMÅRET 1966</span>
+          <span id="yearEraSubtitle" class="block font-mono text-[11px] tracking-[0.18em] text-cinema-muted uppercase mt-1">MODERNISM, POLITISK SKÄRPA &amp; SPAGHETTIVÄSTERN</span>
         </div>
         <p id="yearEditorialText" class="text-base sm:text-lg text-cinema-muted max-w-xl leading-relaxed font-light italic font-serif">
-          <!-- Epokens redaktionella text -->
+          <!-- Filmårets redaktionella sammanfattning -->
         </p>
       </div>
 
@@ -462,56 +462,327 @@
   <!-- APPLIKATIONSLOGIK & KOMPLETT DATAMÄNGD (1950–2026, 770 FILMER) -->
   <script>
     // =========================================================================
-    // 1. EPOKER & REDAKTIONELLA INLEDNINGAR
+    // 1. FILMÅRENS REDAKTIONELLA SAMMANFATTNINGAR (1950–2026)
     // =========================================================================
     const ERAS = {
+      1950: { short: "50-tal" },
+      1960: { short: "60-tal" },
+      1970: { short: "70-tal" },
+      1980: { short: "80-tal" },
+      1990: { short: "90-tal" },
+      2000: { short: "00-tal" },
+      2010: { short: "10-tal" },
+      2020: { short: "20-tal" }
+    };
+
+    const YEAR_SUMMARIES = {
       1950: {
-        name: "1950-talet: Guldåldern & Neorealism",
-        short: "50-tal",
-        desc: "Skuggornas poesi, klassiskt hantverk i 35mm och genombrottet för europeisk och japansk auteurfilm.",
-        ambient: ["#d4af37", "#2b2113"]
+        title: "Skuggor över Hollywood & Japans genombrott",
+        desc: "Medan televisionen börjar utmana biograferna skärskådar Billy Wilder och Joseph L. Mankiewicz drömfabrikens baksida i Sunset Boulevard och Allt om Eva, samtidigt som Akira Kurosawas Rashomon öppnar västerlandets ögon för japansk film."
+      },
+      1951: {
+        title: "Metodskådespeleri, Technicolor & andlig askes",
+        desc: "Marlon Brando förändrar filmskådespeleriet i Linje Lusta och MGM når en färgpraktens höjdpunkt i En amerikan i Paris, medan Robert Bresson i Frankrike mejslar fram ett avskalat filmspråk med Prästmans dagbok."
+      },
+      1952: {
+        title: "Ljudfilmens kärleksbrev & neorealismens höjdpunkt",
+        desc: "Singin' in the Rain hyllar Hollywoods klassiska studioera mitt i ett skifte mot bredbild, samtidigt som Vittorio De Sicas Umberto D. och Akira Kurosawas Att leva skildrar mänsklig värdighet med förkrossande enkelhet."
+      },
+      1953: {
+        title: "Bredbildens intåg & japansk guldålder",
+        desc: "CinemaScope lanseras för att locka publiken tillbaka från TV-sofforna, medan Japan levererar två tidlösa mästerverk i Yasujirō Ozus Föräldrarna och Kenji Mizoguchis Ugetsu Monogatari och Ingmar Bergman väcker uppmärksamhet med Sommaren med Monika."
+      },
+      1954: {
+        title: "Samurajepos, nervkittling & nya ikoner",
+        desc: "Akira Kurosawas De sju samurajerna lägger grunden för den moderna actionfilmen, Alfred Hitchcock förfinar spänningens geometri i Fönstret åt gården och Federico Fellini vinner världens hjärtan med La Strada."
+      },
+      1955: {
+        title: "Ungdomsrevolt & poetisk världskino",
+        desc: "James Dean blir en generationsikon i Ung rebell och Charles Laughton gör sitt enda men oförglömliga regiverk i Trasdockan, samtidigt som Satyajit Ray sätter indisk konstfilm på världskartan med Sången om vägen."
+      },
+      1956: {
+        title: "Vildmarkens mörker & nya visionärer",
+        desc: "John Ford ger västernfilmen ett mörkare, psykologiskt djup i Förföljaren, Robert Bresson fulländar sin strama spänningskonst i En dödsdömd har rymt och en ung Stanley Kubrick slår igenom med Spelet är förlorat."
+      },
+      1957: {
+        title: "Bergmans dubbelår & intensivt kammardrama",
+        desc: "Ingmar Bergman släpper både Det sjunde inseglet och Smultronstället samma år och blir en centralgestalt i europeisk konstfilm, medan Sidney Lumet debuterar med 12 edsvurna män och Kubrick chockar med antikrigsfilmen Ärans väg."
+      },
+      1958: {
+        title: "Besatthet, satir & efterkrigstidens skuggor",
+        desc: "Alfred Hitchcock skapar en hypnotisk studie i begär och identitet i Studie i brott (Vertigo), Orson Welles levererar en oförglömlig öppningsåkning i En djävulsk fälla och Jacques Tati driver milt med moderniteten i Min onkel."
+      },
+      1959: {
+        title: "Franska nya vågens födelse",
+        desc: "François Truffauts De 400 slagen och Alain Resnais Hiroshima – min älskade bryter mot akademiska regler i Cannes och inleder den franska nya vågen, samtidigt som Hollywood briljerar med Billy Wilders I hetaste laget och Hitchcocks I sista minuten."
       },
       1960: {
-        name: "1960-talet: Nya vågen & Modernism",
-        short: "60-tal",
-        desc: "Regler bryts när handhållna kameror, existentiellt allvar och färgsprakande modernism förändrar filmspråket för alltid.",
-        ambient: ["#c85a32", "#1e1a24"]
+        title: "Modernismens stora vändpunkt",
+        desc: "På ett enda år ritas filmkartan om: Jean-Luc Godards Till sista andetaget revolutionerar klippningen, Hitchcocks Psycho chockerar biopubliken och Italiens Federico Fellini och Michelangelo Antonioni fångar den moderna ledan i Det ljuva livet och Äventyret."
+      },
+      1961: {
+        title: "Labyrintisk tid & sylvass ironi",
+        desc: "Alain Resnais upplöser linjärt berättande i I fjol i Marienbad, Luis Buñuel vinner Guldpalmen i Cannes med den provocerande Viridiana och Akira Kurosawa skapar samuraj-antihjälten i Yojimbo – Livvakten."
+      },
+      1962: {
+        title: "70mm-epos & fria röster",
+        desc: "David Leans Lawrence av Arabien visar den storslagna biografens fulla kraft i 70mm, samtidigt som Agnès Varda med Cléo från 5 till 7 och Masaki Kobayashi med Harakiri bevisar att intimitet och skarp samhällskritik kan vara lika slagkraftiga."
+      },
+      1963: {
+        title: "Självreflexion & italiensk prakt",
+        desc: "Federico Fellini gör regissörens skaparkris till ren filmkonst i 8½, Luchino Visconti tar hem Guldpalmen med Leoparden och Jean-Luc Godard vänder kameran mot själva filmindustrin i Föraktet."
+      },
+      1964: {
+        title: "Kalla krigets satir & dollarns intåg",
+        desc: "Stanley Kubrick gör kärnvapenhotet till nattsvart komedi i Dr. Strangelove, Jacques Demy sjunger fram ett färgbad i Paraplyerna i Cherbourg och Sergio Leone lägger grunden för spaghettivästern med För en handfull dollar."
+      },
+      1965: {
+        title: "Färgexplosion, familjemusikal & inre sprickor",
+        desc: "Sound of Music blir en av tidernas största biosuccéer samtidigt som Jean-Luc Godard spränger genregränser i Tokstollen och Roman Polanski skildrar klaustrofobiskt sammanbrott i Repulsion."
+      },
+      1966: {
+        title: "Modernism, politisk skärpa & spaghettivästern",
+        desc: "Ingmar Bergmans Persona utforskar identitet och filmmediets egen materia, Gillo Pontecorvos Slaget om Alger vinner Guldlejonet i Venedig med dokumentär råhet och Sergio Leone fulländar spaghettivästern i Den gode, den onde, den fule."
+      },
+      1967: {
+        title: "Motkulturen når Hollywood",
+        desc: "Bonnie och Clyde och Mandomsprovet krossar det gamla studiosystemets koder och inleder New Hollywood, samtidigt som Jacques Tati bygger en hel glasstad i Playtime och Jean-Pierre Melville skapar minimalistisk stilrenhet i Samuraj killer."
+      },
+      1968: {
+        title: "Rymdåldern, skräckens förnyelse & samhällsomvälvning",
+        desc: "Mitt i ett turbulent världsår förvandlar Stanley Kubrick science fiction till filosofisk konst i 2001: Ett rymdäventyr, medan George A. Romeros Night of the Living Dead och Roman Polanskis Rosemarys baby förnyar skräckfilmen i grunden."
+      },
+      1969: {
+        title: "Nya antihjältar & västerns skymning",
+        desc: "Midnight Cowboy blir den första X-klassade filmen att vinna Oscar för bästa film, Sam Peckinpah omdefinierar filmvåldet i Det vilda gänget och Costa-Gavras gör den politiska thrillern brännande aktuell i Z – han lever."
       },
       1970: {
-        name: "1970-talet: New Hollywood & Kompromisslöshet",
-        short: "70-tal",
-        desc: "Regissörernas årtionde — kornig realism, politisk paranoia, episka tragedier och djup mänsklig svärta.",
-        ambient: ["#b87333", "#1d1410"]
+        title: "Politisk svärta & cynisk satir",
+        desc: "Ett nytt decennium inleds med skarp samhällskritik: Robert Altmans M*A*S*H vinner Guldpalmen i Cannes, Bernardo Bertolucci dissekerar fascismens psykologi i Fascisten och Bob Rafelson fångar rotlöshetens USA i Five Easy Pieces."
+      },
+      1971: {
+        title: "Gatornas råhet & kompromisslösa regissörer",
+        desc: "William Friedkins French Connection för in dokumentär nerv i snutfilmen, Stanley Kubrick väcker het debatt med A Clockwork Orange och Peter Bogdanovich blickar vemodigt bakåt i svartvitt med Den sista föreställningen."
+      },
+      1972: {
+        title: "Maffiaeposet som förändrade Hollywood",
+        desc: "Francis Ford Coppolas Gudfadern slår publikrekord och höjer gangstergenren till operamässig tragedi, samtidigt som Andrei Tarkovsky i Solaris, Ingmar Bergman i Viskningar och rop och Werner Herzog i Aguirre utforskar människans yttersta gränser."
+      },
+      1973: {
+        title: "Skräckfeber & nya amerikanska röster",
+        desc: "William Friedkins Exorcisten skapar bioköer världen över och blir ett kulturellt fenomen, samtidigt som två nya mästerregissörer träder fram med Martin Scorseses Dödspolarna och Terrence Malicks debut Det grymma landet."
+      },
+      1974: {
+        title: "Watergate-erans paranoia & Coppolas dubbeltriumf",
+        desc: "I skuggan av Watergate-skandalen gör Francis Ford Coppola det närmast omöjliga genom att släppa både Gudfadern del II och Guldpalmen-vinnaren Avlyssningen samma år, tätt följd av Roman Polanskis mörka Chinatown."
+      },
+      1975: {
+        title: "Sommarblockbustern föds vid sidan av konstfilmen",
+        desc: "Steven Spielbergs Hajen uppfinner den moderna sommarblockbustern och breda biolanseringar, samtidigt som Miloš Formans Gökboet tar hem alla fem tunga Oscars och Stanley Kubrick filmar Barry Lyndon i levande stearinljus."
+      },
+      1976: {
+        title: "Storstadsångest, mediesatir & underdog-triumf",
+        desc: "Martin Scorseses Taxi Driver vinner Guldpalmen i Cannes som symbol för 70-talets främlingskap, Sidney Lumets Network och Alan J. Pakulas Alla presidentens män granskar medier och makt, och Sylvester Stallones Rocky blir årets stora publiksuccé."
+      },
+      1977: {
+        title: "Galaxer långt borta & skräckens surrealism",
+        desc: "George Lucas Stjärnornas krig förändrar för alltid filmindustrin, specialeffekterna och populärkulturen, medan Woody Allens Annie Hall vinner bästa film på Oscarsgalan och David Lynch debuterar med mardrömmen Eraserhead."
+      },
+      1978: {
+        title: "Vietnamkrigets eko & slasherns födelse",
+        desc: "Michael Ciminos Deer Hunter bryter tystnaden kring Vietnamkrigets trauma på bioduken, Terrence Malick skapar gyllene poesi i Himmelska dagar och John Carpenters lågbudgetsuccé Alla helgons blodiga natt föder den moderna slasherfilmen."
+      },
+      1979: {
+        title: "Djungelns vansinne & skräck i rymden",
+        desc: "Efter en kaotisk inspelning delar Francis Ford Coppolas Apocalypse Now Guldpalmen i Cannes, Ridley Scott förenar science fiction och klaustrofobisk skräck i Alien och Andrei Tarkovsky fullbordar sin gåtfulla Stalker."
       },
       1980: {
-        name: "1980-talet: Neon, Synt & Drömfabriker",
-        short: "80-tal",
-        desc: "Regnvåta framtidsstäder, syntetiska ljudlandskap, visuell storslagenhet och oförglömliga genremästerverk.",
-        ambient: ["#3b82f6", "#2a1230"]
+        title: "New Hollywoods skymning & mörka mästerverk",
+        desc: "Martin Scorsese levererar svartvit intensitet i Tjuren från Bronx, Stanley Kubrick omformar skräcken i The Shining och Rymdimperiet slår tillbaka bevisar att en uppföljare kan fördjupa mytologin, samtidigt som Akira Kurosawa vinner Guldpalmen med Kagemusha."
+      },
+      1981: {
+        title: "Äventyrets återkomst & europeisk intensitet",
+        desc: "Steven Spielberg och George Lucas blåser nytt liv i matinéäventyret med Jakten på den försvunna skatten, medan Wolfgang Petersens klaustrofobiska Ubåten (Das Boot) och Andrzej Żuławskis febriga Possession skakar publiken i Europa."
+      },
+      1982: {
+        title: "Science fiction-året & Bergmans storslagna avsked",
+        desc: "Samma sommar möter publiken E.T., Blade Runner och The Thing — ett svårslaget år för fantasifull genrefilm — medan Ingmar Bergman skapar sitt rika testamente till biografen i Fanny och Alexander."
+      },
+      1983: {
+        title: "Kändiskult, maktbegär & essäfilm",
+        desc: "Martin Scorsese förutspår den moderna kändisfixeringen i Kungen av komedi och Brian De Palma skapar en neonmättad gangsterikon i Scarface, medan Chris Markers Sans Soleil och Tarkovskys Nostalghia tänjer filmens poetiska gränser."
+      },
+      1984: {
+        title: "Ökenpoesi, musikgeni & Miyazakis genombrott",
+        desc: "Wim Wenders vinner Guldpalmen i Cannes med Paris, Texas, Miloš Formans Amadeus sveper Oscarsgalan och i Japan lägger Hayao Miyazakis Nausicaä från Vindarnas dal grunden för bildandet av Studio Ghibli."
+      },
+      1985: {
+        title: "Krigets verklighet, tidsresor & dystopi",
+        desc: "Elem Klimov levererar en av filmhistoriens mest omskakande krigsskildringar i Gå och se och Akira Kurosawa skapar färgsprakande tragedi i Ran, samtidigt som Tillbaka till framtiden blir 80-talets mest älskade tidsreseäventyr."
+      },
+      1986: {
+        title: "Småstadens mörker & actionfilmens höjd",
+        desc: "David Lynch drar undan den amerikanska idyllens fasad i Blue Velvet, Oliver Stone skildrar Vietnamkriget ur fotsoldatens perspektiv i Plutonen och James Cameron skruvar upp spänningen i Aliens, medan Andrei Tarkovsky spelar in sitt sista verk Offret på Gotland."
+      },
+      1987: {
+        title: "Änglar över Berlin & storslagen historia",
+        desc: "Wim Wenders fångar det delade Berlins melankoli i Himmel över Berlin, Bernardo Bertoluccis Den siste kejsaren blir den första västerländska långfilm som tillåts filma inne i Förbjudna staden och Gabriel Axels Babettes gästabud ger Danmark en Oscar."
+      },
+      1988: {
+        title: "Japansk animations guldår & actionklassiker",
+        desc: "Japan bjuder på ett enastående år för animation när Katsuhiro Otomos Akira, Hayao Miyazakis Min granne Totoro och Isao Takahatas Eldflugornas grav har premiär samma år, samtidigt som Die Hard sätter ny standard för actionfilmen."
+      },
+      1989: {
+        title: "Brännande samtidsröst & polsk mästerserie",
+        desc: "Spike Lee skildrar rasism och hetta i Brooklyn i Do the Right Thing — en milstolpe för amerikansk independentfilm — medan Krzysztof Kieślowski i Polen färdigställer sin monumentala tio-delars cykel Dekalogen."
       },
       1990: {
-        name: "1990-talet: Indie, Postmodernism & Asiatisk Poesi",
-        short: "90-tal",
-        desc: "Oberoende röster tar över duken samtidigt som Hongkong, Taiwan och Europa levererar tidlös visuell melankoli.",
-        ambient: ["#e11d48", "#181426"]
+        title: "Kamerans energi & nya globala mästare",
+        desc: "Martin Scorsese skapar modern gangsterfilm i högt tempo med Maffiabröder, samtidigt som Abbas Kiarostamis Close-Up i Iran och Wong Kar-wais Days of Being Wild i Hongkong bebådar 90-talets mest inflytelserika röster."
+      },
+      1991: {
+        title: "Psykologisk skräck & digitala effekters genombrott",
+        desc: "Jonathan Demmes När lammen tystnar blir blott den tredje filmen någonsin att vinna alla fem stora Oscars, James Camerons Terminator 2 revolutionerar datorgenererade effekter och Edward Yang fullbordar sitt taiwanesiska epos En ljusare sommardag."
+      },
+      1992: {
+        title: "Västerns bokslut & independentvågen tar fart",
+        desc: "Clint Eastwood gör upp med myten om den ensamme revolvermannen i De skoningslösa, samtidigt som Quentin Tarantino slår ner som en blixt på Sundance med debuten De hänsynslösa och John Woo levererar actionbalett i Hard Boiled."
+      },
+      1993: {
+        title: "Spielbergs historiska dubbel & nya triumfer i Cannes",
+        desc: "Steven Spielberg släpper samma år den tekniskt banbrytande publiksuccén Jurassic Park och det starka förintelsedramat Schindler's List, medan Jane Campion blir första kvinna att vinna Guldpalmen i Cannes med Pianot."
+      },
+      1994: {
+        title: "Ett av filmhistoriens starkaste årgångsår",
+        desc: "Quentin Tarantinos Pulp Fiction vinner Guldpalmen och förändrar 90-talets berättarstil, samtidigt som Nyckeln till frihet, Wong Kar-wais Chungking Express och Krzysztof Kieślowskis Den röda filmen alla har premiär samma remarkabla år."
+      },
+      1995: {
+        title: "Datoranimationens födelse & mörk storstadsrealism",
+        desc: "Pixars Toy Story blir världens första helt datoranimerade långfilm och öppnar en ny era, medan Michael Manns Heat, David Finchers Seven och Mathieu Kassovitz Medan vi faller definierar 90-talets urbana nerv."
+      },
+      1996: {
+        title: "Brittisk energi, mörk humor & nordisk provokation",
+        desc: "Danny Boyles Trainspotting fångar 90-talets brittiska popkultur, bröderna Coen kombinerar svärta och värme i snöiga Fargo, Lars von Trier chockar i Cannes med Breaking the Waves och Wes Cravens Scream återupplivar slashergenren."
+      },
+      1997: {
+        title: "Animerat epos & nya amerikanska auteurs",
+        desc: "Hayao Miyazakis Prinsessan Mononoke slår biorekord i Japan, Paul Thomas Anderson slår igenom stort med Boogie Nights och Curtis Hansons L.A. Konfidentiellt samt Wong Kar-wais Happy Together visar filmspråkets bredd."
+      },
+      1998: {
+        title: "Dogma 95 & krigets två ansikten",
+        desc: "Thomas Vinterbergs Festen ger den danska Dogma 95-rörelsen sitt internationella genombrott i Cannes, samtidigt som Steven Spielbergs Rädda menige Ryan och Terrence Malicks Den tunna röda linjen skildrar andra världskriget på två helt skilda sätt."
+      },
+      1999: {
+        title: "Millennieskiftets kreativa explosion",
+        desc: "Strax före det nya årtusendet skapar The Matrix ny visuell teknik och filosofisk sci-fi, Fight Club och Magnolia fångar sekelskiftets rastlöshet och Stanley Kubrick lämnar sitt sista verk i Eyes Wide Shut."
       },
       2000: {
-        name: "2000-talet: Digitala Drömmar & Nya Horisonter",
-        short: "00-tal",
-        desc: "Sekelskiftets labyrintiska berättelser, animerad magi och en global filmscen i full blom.",
-        ambient: ["#10b981", "#102226"]
+        title: "Asiatisk guldålder & pusselberättelser",
+        desc: "Asiatisk film dominerar världsscenen med Wong Kar-wais In the Mood for Love, Edward Yangs Yi Yi och Ang Lees Oscarsbelönade Crouching Tiger, Hidden Dragon, medan Christopher Nolan vänder tiden baklänges i Memento."
+      },
+      2001: {
+        title: "Fantasyepos, drömlogik & Ghibli i världstoppen",
+        desc: "Peter Jacksons Sagan om ringen inleder en ny era för storslagen fantasy, Hayao Miyazakis Spirited Away vinner Guldbjörnen och blir Japans mest sedda film, och David Lynch skapar sin gåtfulla Los Angeles-dröm Mulholland Drive."
+      },
+      2002: {
+        title: "Brasiliansk kraft & tyst överlevnad",
+        desc: "Fernando Meirelles Guds stad slår igenom med elektriskt tempo från Rio de Janeiros favelor, Roman Polanskis The Pianist vinner Guldpalmen i Cannes och Pedro Almodóvar belönas för sitt mästerliga manus till Tala med henne."
+      },
+      2003: {
+        title: "Sydkoreas genombrott & ringens final",
+        desc: "Sydkoreansk film kliver rakt in i världseliten genom Park Chan-wooks Oldboy och Bong Joon-hos Memories of Murder, Sofia Coppola fångar stillsam ensamhet i Tokyo i Lost in Translation och Sagan om konungens återkomst tar hem elva Oscars."
+      },
+      2004: {
+        title: "Minnets labyrinter & nära samtal",
+        desc: "Michel Gondry och Charlie Kaufman gör hjärtesorg till surrealistisk poesi i Eternal Sunshine of the Spotless Mind, Richard Linklater återvänder till kärlekssamtalet i realtid i Bara en dag och tysk film skakar om med Undergången."
+      },
+      2005: {
+        title: "Intim tragedi & skuldens blick",
+        desc: "Ang Lees Brokeback Mountain vinner Guldlejonet i Venedig och skriver modern filmhistoria med sin återhållna kärlekssaga, medan Michael Haneke undersöker kollektiv skuld och övervakning i Dolt hot."
+      },
+      2006: {
+        title: "Dystopisk kameraakrobatik & mörka sagor",
+        desc: "Alfonso Cuaróns Children of Men imponerar med banbrytande långa tagningar, Guillermo del Toro väver samman saga och inbördeskrig i Pans labyrint och Martin Scorsese vinner äntligen sin regissörs-Oscar för The Departed."
+      },
+      2007: {
+        title: "Amerikansk svärta & rumänsk ny våg",
+        desc: "Paul Thomas Andersons There Will Be Blood och bröderna Coens No Country for Old Men spelas in sida vid sida i Texas och skapar ett av 2000-talets starkaste filmår, medan Cristian Mungiu vinner Guldpalmen med 4 månader, 3 veckor och 2 dagar."
+      },
+      2008: {
+        title: "Superhjältedrama & svensk vampyrmagi",
+        desc: "Christopher Nolans The Dark Knight lyfter serietidningsfilmen till seriös storstadsthriller med Heath Ledgers ikoniska Joker, Pixar skapar ordlös poesi i WALL-E och Tomas Alfredsons Låt den rätte komma in blir en internationell svensk succé."
+      },
+      2009: {
+        title: "Kontrafaktisk historia, svärta & 3D-våg",
+        desc: "Quentin Tarantino skriver om historien i Inglourious Basterds, Michael Hanekes Det vita bandet vinner Guldpalmen i Cannes och James Camerons Avatar utlöser en global våg av modern 3D-biograf."
       },
       2010: {
-        name: "2010-talet: Visuell Poesi & Intima Epos",
-        short: "10-tal",
-        desc: "Fotografisk precision, skarpa samhällssatirer och djupt personliga berättelser som dröjer sig kvar.",
-        ambient: ["#f59e0b", "#1c1926"]
+        title: "Digital samtid & drömmar i lager",
+        desc: "David Finchers The Social Network fångar den sociala medie-erans födelse, Christopher Nolans Inception gör drömarkitektur till publikmagnet och Apichatpong Weerasethakul ger Thailand sin första Guldpalm med Farbror Boonmee."
+      },
+      2011: {
+        title: "Kosmos, familjekris & iransk precision",
+        desc: "Terrence Malicks The Tree of Life vinner Guldpalmen i Cannes, Asghar Farhadis Nader och Simin – En separation blir den första iranska filmen att vinna en Oscar och Nicolas Winding Refns Drive skapar en ny neo-noir-estetik."
+      },
+      2012: {
+        title: "Åldrandets sanning & dansk dramatik",
+        desc: "Michael Haneke vinner sin andra Guldpalm med det nakna kärleksdramat Amour, Paul Thomas Anderson filmar The Master i 65mm-format och Thomas Vinterbergs Jakten griper världen med Mads Mikkelsen i centrum."
+      },
+      2013: {
+        title: "AI-romantik, historieskildring & romersk prakt",
+        desc: "Spike Jonze utforskar mänsklig ensamhet i mötet med artificiell intelligens i Her, Steve McQueens 12 Years a Slave vinner Oscar för bästa film och Paolo Sorrentino skapar visuell operaprakt i Den stora skönheten."
+      },
+      2014: {
+        title: "Tolv års filmarbete & perfekt symmetri",
+        desc: "Richard Linklater fullbordar sitt unika tolvåriga projekt Boyhood, Wes Anderson skapar sin mest hyllade bildvärld i The Grand Budapest Hotel och Damien Chazelle slår igenom med svettig intensitet i Whiplash."
+      },
+      2015: {
+        title: "Praktiska stunts & obeveklig närvaro",
+        desc: "George Millers Mad Max: Fury Road hyllas som ett modernt actionmästerverk byggt på riktiga stunts i öknen, László Nemes skildrar Förintelsen i klaustrofobisk närbild i Sauls son och Todd Haynes skapar utsökt melodram i Carol."
+      },
+      2016: {
+        title: "Intim poesi & modern filmmusikal",
+        desc: "Barry Jenkins Moonlight blir en historisk vinnare av Oscar för bästa film med sin lyriska uppväxtskildring, Damien Chazelles La La Land blåser liv i Hollywood-musikalen och Denis Villeneuve gör språket till sci-fi-dramatik i Arrival."
+      },
+      2017: {
+        title: "Social skräck & nya starka regidebuter",
+        desc: "Jordan Peele förnyar skräckfilmen med skarpsynt samhällssatir i Get Out, Greta Gerwig gör soloregidebut med Lady Bird och Denis Villeneuve samt fotografen Roger Deakins förlänger en sci-fi-klassiker i Blade Runner 2049."
+      },
+      2018: {
+        title: "Streamingens prestigeintåg & ny animationsstil",
+        desc: "Alfonso Cuaróns svartvita Roma vinner Guldlejonet i Venedig och markerar streamingjättarnas genombrott i prestigeprisen, samtidigt som Spider-Man: Into the Spider-Verse revolutionerar animationsstilen och Kore-edas Shoplifters vinner Guldpalmen."
+      },
+      2019: {
+        title: "Parasit skriver Oscars-historia",
+        desc: "Bong Joon-hos sydkoreanska satir Parasit vinner både Guldpalmen och blir den första icke-engelskspråkiga filmen någonsin att vinna Oscar för bästa film, ett starkt bioår som även bjuder på Porträtt av en kvinna i brand och Once Upon a Time in Hollywood."
       },
       2020: {
-        name: "2020–2026: Framtidens Biograf",
-        short: "20-tal",
-        desc: "En ny era av storslagen biografkonst, genreöverskridande visionärer och oförglömliga ljud- och bilduplevelser.",
-        ambient: ["#d97706", "#1a1423"]
+        title: "Pandemiåret då biograferna släcktes ner",
+        desc: "Coronapandemin stänger världens biografer i månader och driver publiken mot streaming, men stillsamt mänskliga verk som Chloé Zhaos Nomadland, Thomas Vinterbergs En runda till och Florian Zellers The Father definierar ett historiskt undantagsår."
+      },
+      2021: {
+        title: "Biografernas återkomst & nordiskt genombrott",
+        desc: "Publiken återvänder försiktigt till salongerna för Denis Villeneuves storslagna Dune, samtidigt som Ryusuke Hamaguchis Drive My Car och Joachim Triers Världens värsta människa hyllas världen över."
+      },
+      2022: {
+        title: "Multiversum, biografens revansch & ny auteurkraft",
+        desc: "Everything Everywhere All at Once blir årets överraskande Oscars-triumfator, Top Gun: Maverick drar tillbaka storpubliken till biograferna och Charlotte Wells debut Aftersun samt Todd Fields TÁR visar det personliga dramats styrka."
+      },
+      2023: {
+        title: "Barbenheimer & europeisk dominans i Cannes",
+        desc: "Sommaren präglas av kulturfenomenet kring Christopher Nolans Oppenheimer och Greta Gerwigs Barbie, medan europeisk konstfilm triumferar genom Justine Triets Guldpalmen-vinnare Fritt fall och Jonathan Glazers The Zone of Interest."
+      },
+      2024: {
+        title: "Oberoende triumf & monumentalt 70mm-hantverk",
+        desc: "Sean Bakers energiska Anora vinner både Guldpalmen i Cannes och Oscar för bästa film, Brady Corbets Brutalisten väcker nytt liv i klassiskt VistaVision-format och Denis Villeneuves Dune: Part Two levererar storskalig science fiction."
+      },
+      2025: {
+        title: "Originella storfilmer & historiska rekord",
+        desc: "Ett starkt år för nyskriven biofilm där Paul Thomas Andersons One Battle After Another kammar hem årets stora utmärkelser och Ryan Cooglers skräckdrama Sinners skriver historia med rekordmånga Oscarsnomineringar, bredvid Chloé Zhaos Hamnet och Joachim Triers Sentimental Value."
+      },
+      2026: {
+        title: "IMAX-eposens och den stora science fiction-filmens år",
+        desc: "Biograferna domineras av storslagna visioner: Christopher Nolan tar sig an Homeros i The Odyssey i nytt IMAX-format, Steven Spielberg återvänder till rymdmysteriet i Disclosure Day, Phil Lord & Christopher Miller levererar Project Hail Mary och Denis Villeneuve avslutar sin trilogi med Dune: Messiah."
       }
     };
 
@@ -2208,21 +2479,17 @@
     function renderYearView() {
       const year = state.activeYear;
       const films = getFilmsForYear(year);
-      const decade = getDecade(year);
-      const era = ERAS[decade] || ERAS[1960];
+      const summary = YEAR_SUMMARIES[year] || { title: '', desc: '' };
 
       renderYearShortlist(year, films);
 
       const eraDecadeEl = document.getElementById('yearEraDecade');
       const eraSubtitleEl = document.getElementById('yearEraSubtitle');
-      const yearDisplay = document.getElementById('activeYearDisplay');
       const editorialText = document.getElementById('yearEditorialText');
 
-      const [decadeTitle, ...summaryParts] = era.name.split(':');
-      if (eraDecadeEl) eraDecadeEl.textContent = decadeTitle.trim().toUpperCase();
-      if (eraSubtitleEl) eraSubtitleEl.textContent = summaryParts.join(':').trim().toUpperCase();
-      if (yearDisplay) yearDisplay.textContent = year;
-      if (editorialText) editorialText.textContent = era.desc;
+      if (eraDecadeEl) eraDecadeEl.textContent = `FILMÅRET ${year}`;
+      if (eraSubtitleEl) eraSubtitleEl.textContent = summary.title.toUpperCase();
+      if (editorialText) editorialText.textContent = summary.desc;
 
       const rankRest = document.getElementById('rankRestContainer');
       if (rankRest) {
