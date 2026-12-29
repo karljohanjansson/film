@@ -185,14 +185,9 @@
       box-shadow: 0 24px 50px -15px rgba(0, 0, 0, 0.85), 0 0 38px -8px var(--card-glow, rgba(212, 175, 55, 0.25));
     }
 
-    /* Affischkort med exakt 1:1-proportion mot SVG så hela bilden alltid syns */
+    /* Samma exakta 20:17-bildformat på affischer i både skrollista och modal */
     .film-card-poster {
       aspect-ratio: 20 / 17;
-    }
-    @media (min-width: 640px) {
-      .film-card-poster {
-        aspect-ratio: 4 / 5;
-      }
     }
 
     /* Anamorfisk 2.39:1 aspekt */
@@ -428,23 +423,23 @@
   </div>
 
   <!-- 4. VISNINGSRUMMET (DETALJMODAL) -->
-  <div id="filmModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md touch-none overscroll-none">
-    <div class="relative w-full max-w-4xl max-h-[90dvh] overflow-hidden bg-cinema-surface border border-white/15 rounded-3xl shadow-2xl animate-fade-up flex flex-col">
+  <div id="filmModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md touch-none overscroll-none">
+    <div class="relative w-full max-w-[460px] max-h-[94dvh] overflow-hidden bg-cinema-surface border border-white/15 rounded-3xl shadow-2xl animate-fade-up flex flex-col">
       <!-- Stängknapp -->
-      <button onclick="closeFilmModal()" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 hover:bg-black/90 border border-white/15 flex items-center justify-center text-cinema-ivory transition" aria-label="Stäng">
+      <button onclick="closeFilmModal()" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/90 border border-white/15 flex items-center justify-center text-cinema-ivory transition" aria-label="Stäng">
         ✕
       </button>
 
       <div class="overflow-hidden flex-1 flex flex-col">
-        <!-- Affisch i modalen (växer i höjd när skärmplats finns) -->
-        <div id="modalPosterWrap" class="w-full h-[clamp(185px,34dvh,380px)] shrink-0 bg-cinema-black overflow-hidden relative rounded-t-3xl">
+        <!-- Affisch i modalen (exakt samma 20:17-format som i skrollistan) -->
+        <div id="modalPosterWrap" class="w-full aspect-[20/17] shrink-0 bg-cinema-black overflow-hidden relative rounded-t-3xl">
           <!-- Procedural SVG affisch -->
         </div>
 
         <!-- Innehåll -->
-        <div class="p-4 sm:p-7 lg:p-8 flex flex-col justify-between">
+        <div class="p-3.5 sm:p-5 flex flex-col justify-between">
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-2 sm:mb-3 font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 sm:mb-2 font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase">
               <span id="modalYearText" class="text-cinema-gold">1966</span>
               <div class="flex items-center gap-2 text-cinema-muted">
                 <span id="modalGenre">Drama</span>
@@ -453,19 +448,19 @@
               </div>
             </div>
 
-            <h3 id="modalTitle" class="font-serif text-2xl sm:text-5xl text-cinema-ivory font-semibold leading-tight">Persona</h3>
-            <p class="mt-1 sm:mt-1.5 text-xs sm:text-base text-cinema-goldLight font-medium">
+            <h3 id="modalTitle" class="font-serif text-2xl sm:text-3xl text-cinema-ivory font-semibold leading-tight">Persona</h3>
+            <p class="mt-0.5 sm:mt-1 text-xs sm:text-sm text-cinema-goldLight font-medium">
               Regi: <span id="modalDirector" class="text-cinema-ivory">Ingmar Bergman</span>
             </p>
 
-            <p id="modalDesc" class="mt-3 sm:mt-5 text-sm sm:text-lg text-cinema-ivory/85 font-serif italic leading-relaxed border-l-2 border-cinema-gold/60 pl-4 sm:pl-5 line-clamp-4 sm:line-clamp-none">
+            <p id="modalDesc" class="mt-2.5 sm:mt-3 text-sm sm:text-base text-cinema-ivory/85 font-serif italic leading-snug border-l-2 border-cinema-gold/60 pl-3.5 sm:pl-4 line-clamp-3">
               <!-- Poetisk svensk beskrivning -->
             </p>
           </div>
 
           <!-- Streama eller hyr filmen -->
-          <div class="mt-4 pt-3.5 sm:mt-6 sm:pt-5 border-t border-white/10">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
+          <div class="mt-3 pt-3 sm:mt-4 sm:pt-3.5 border-t border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 sm:mb-2">
               <span class="font-mono text-[10px] tracking-[0.22em] text-cinema-gold uppercase">Streama eller hyr filmen</span>
             </div>
             <div id="modalStreamingLinks" class="flex flex-nowrap items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar" style="touch-action: pan-x;">
@@ -474,8 +469,8 @@
           </div>
 
           <!-- Lägg till i Min Repertoar -->
-          <div class="mt-4 pt-3.5 sm:mt-6 sm:pt-5 border-t border-white/10 flex items-center justify-end">
-            <button id="modalRepertoireBtn" onclick="toggleCurrentModalRepertoire()" class="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-cinema-gold hover:bg-cinema-goldLight text-cinema-black font-medium text-xs uppercase tracking-wider transition flex items-center gap-2">
+          <div class="mt-3 pt-3 sm:mt-4 sm:pt-3.5 border-t border-white/10 flex items-center justify-end">
+            <button id="modalRepertoireBtn" onclick="toggleCurrentModalRepertoire()" class="px-5 py-2 sm:py-2.5 rounded-full bg-cinema-gold hover:bg-cinema-goldLight text-cinema-black font-medium text-xs uppercase tracking-wider transition flex items-center gap-2">
               <!-- Text sätts via JS -->
             </button>
           </div>
@@ -2164,11 +2159,11 @@
           onclick="openFilmModal('${film.id}')"
           class="film-card cursor-pointer rounded-3xl overflow-hidden bg-cinema-card border border-white/10 grid grid-cols-1 lg:grid-cols-12"
         >
-          <div class="lg:col-span-7 relative aspect-[16/10] bg-cinema-black overflow-hidden">
-            ${renderPosterSVG(film, true, 400, 640)}
+          <div class="lg:col-span-6 relative aspect-[20/17] bg-cinema-black overflow-hidden">
+            ${renderPosterSVG(film, false, 340, 400)}
           </div>
 
-          <div class="lg:col-span-5 p-4 sm:p-8 flex flex-col justify-between gap-4 sm:gap-6">
+          <div class="lg:col-span-6 p-4 sm:p-8 flex flex-col justify-between gap-4 sm:gap-6">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2 sm:mb-3">
                 <div class="flex items-center gap-2 font-mono text-[11px] text-cinema-muted">
@@ -2211,7 +2206,7 @@
     }
 
     function getCardPosterHeight() {
-      return window.innerWidth >= 640 ? 500 : 340;
+      return 340;
     }
 
     function renderFilmCard(film, showYear = false) {
@@ -2423,14 +2418,7 @@
     function renderModalPoster(film) {
       const wrap = document.getElementById('modalPosterWrap');
       if (!wrap || !film) return;
-      const isMobile = window.innerWidth < 640;
-      const rect = wrap.getBoundingClientRect();
-      const targetW = isMobile ? 480 : 800;
-      const ratio = rect.width > 0 && rect.height > 0
-        ? rect.height / rect.width
-        : (isMobile ? 0.68 : 0.44);
-      const targetH = Math.max(240, Math.min(460, Math.round(targetW * ratio)));
-      wrap.innerHTML = renderPosterSVG(film, true, targetH, targetW, true);
+      wrap.innerHTML = renderPosterSVG(film, false, 340, 400, true);
     }
 
     let savedModalScrollY = 0;
