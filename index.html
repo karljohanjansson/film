@@ -185,6 +185,21 @@
       box-shadow: 0 24px 50px -15px rgba(0, 0, 0, 0.85), 0 0 38px -8px var(--card-glow, rgba(212, 175, 55, 0.25));
     }
 
+    /* Gör affischkort lite högre på höga mobilskärmar när plats finns */
+    .film-card-poster {
+      aspect-ratio: 20 / 17;
+    }
+    @media (max-width: 639px) and (min-height: 740px) {
+      .film-card-poster {
+        aspect-ratio: 1 / 1;
+      }
+    }
+    @media (min-width: 640px) {
+      .film-card-poster {
+        aspect-ratio: 4 / 5;
+      }
+    }
+
     /* Anamorfisk 2.39:1 aspekt */
     .aspect-anamorphic {
       aspect-ratio: 2.39 / 1;
@@ -422,17 +437,15 @@
       </button>
 
       <div class="overflow-y-auto flex-1 overscroll-contain">
-        <!-- Widescreen affisch (anpassad för iPhone och desktop) -->
-        <div id="modalPosterWrap" class="w-full aspect-[16/9] sm:aspect-[800/300] sm:max-h-[300px] bg-cinema-black overflow-hidden relative rounded-t-3xl">
+        <!-- Affisch i modalen (växer i höjd när skärmplats finns) -->
+        <div id="modalPosterWrap" class="w-full h-[clamp(220px,38dvh,420px)] bg-cinema-black overflow-hidden relative rounded-t-3xl">
           <!-- Procedural SVG affisch -->
         </div>
 
         <!-- Innehåll -->
         <div class="p-4 sm:p-7 lg:p-8">
           <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-2.5 sm:mb-3">
-            <div class="flex items-center gap-2 sm:gap-3 font-mono text-[11px] sm:text-xs tracking-[0.18em] text-cinema-gold uppercase">
-              <span id="modalRankBadge">#1 • ÅRETS MÄSTERVERK</span>
-              <span class="text-white/25">•</span>
+            <div class="flex items-center font-mono text-[11px] sm:text-xs tracking-[0.18em] text-cinema-gold uppercase">
               <span id="modalYearText">1966</span>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-cinema-muted">
@@ -1696,11 +1709,11 @@
     // =========================================================================
     // 4. PROCEDURAL ART-HOUSE AFFISCHGENERATOR (SVG i Criterion/MUBI-stil)
     // =========================================================================
-    function renderPosterSVG(film, isWide = false, customHeight = null, customWidth = null) {
+    function renderPosterSVG(film, isWide = false, customHeight = null, customWidth = null, isModal = false) {
       const [c1, c2, c3] = film.palette;
       const w = customWidth || (isWide ? 800 : 400);
       const h = customHeight || (isWide ? 335 : 340);
-      const uid = `g-${film.id}-${isWide ? 'w' : 'p'}-${w}x${h}`;
+      const uid = `g-${film.id}-${isWide ? 'w' : 'p'}-${w}x${h}${isModal ? '-m' : ''}`;
 
       let motifMarkup = '';
       switch (film.motif) {
@@ -1809,11 +1822,11 @@
 
           <!-- Topp-etikett -->
           <text x="26" y="36" fill="#f5f2eb" fill-opacity="0.65" font-family="'JetBrains Mono', monospace" font-size="${isWide ? 11 : 10}" letter-spacing="2.5">
-            LUMIÈRE • ${film.year} • #${film.rank}
+            ${isModal ? `LUMIÈRE • ${film.year}` : `LUMIÈRE • ${film.year} • #${film.rank}`}
           </text>
-          <text x="${w - 26}" y="36" text-anchor="end" fill="${c1}" font-family="'JetBrains Mono', monospace" font-size="${isWide ? 11 : 10}" letter-spacing="2">
+          ${isModal ? '' : `<text x="${w - 26}" y="36" text-anchor="end" fill="${c1}" font-family="'JetBrains Mono', monospace" font-size="${isWide ? 11 : 10}" letter-spacing="2">
             35MM
-          </text>
+          </text>`}
 
           <!-- Botten-gradient för läsbarhet -->
           <rect x="0" y="${h * 0.65}" width="${w}" height="${h * 0.35}" fill="url(#${uid}-lin)" opacity="0.15"/>
@@ -2148,8 +2161,8 @@
           onclick="openFilmModal('${film.id}')"
           class="film-card cursor-pointer rounded-3xl overflow-hidden bg-cinema-card border border-white/10 grid grid-cols-1 lg:grid-cols-12"
         >
-          <div class="lg:col-span-7 relative aspect-[16/9] lg:aspect-auto lg:min-h-[380px] bg-cinema-black overflow-hidden">
-            ${renderPosterSVG(film, true, 360, 640)}
+          <div class="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[440px] bg-cinema-black overflow-hidden">
+            ${renderPosterSVG(film, true, 400, 640)}
             <div class="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 rounded-full bg-cinema-black/75 backdrop-blur-md border border-cinema-gold/50 font-mono text-[10px] tracking-[0.2em] text-cinema-gold uppercase">
               #1 • Årets Mästerverk
             </div>
@@ -2197,15 +2210,22 @@
       `;
     }
 
+    function getCardPosterHeight() {
+      if (window.innerWidth >= 640) return 500;
+      if (window.innerHeight >= 740) return 400;
+      return 340;
+    }
+
     function renderFilmCard(film, showYear = false) {
       const saved = isInRepertoire(film.id);
+      const posterH = getCardPosterHeight();
       return `
         <article
           onclick="openFilmModal('${film.id}')"
           class="film-card cursor-pointer rounded-2xl overflow-hidden bg-cinema-card border border-white/10 flex flex-col"
         >
-          <div class="relative aspect-[20/17] bg-cinema-black overflow-hidden">
-            ${renderPosterSVG(film, false)}
+          <div class="film-card-poster relative bg-cinema-black overflow-hidden">
+            ${renderPosterSVG(film, false, posterH, 400)}
             <div class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-cinema-black/75 backdrop-blur-md border border-white/15 font-mono text-[10px] tracking-wider text-cinema-goldLight">
               ${showYear ? `${film.year} • #${film.rank}` : `#${film.rank}`}
             </div>
@@ -2394,17 +2414,24 @@
     // =========================================================================
     // 9. DETALJMODAL & MIN REPERTOAR
     // =========================================================================
+    function renderModalPoster(film) {
+      const wrap = document.getElementById('modalPosterWrap');
+      if (!wrap || !film) return;
+      const isMobile = window.innerWidth < 640;
+      const rect = wrap.getBoundingClientRect();
+      const targetW = isMobile ? 480 : 800;
+      const ratio = rect.width > 0 && rect.height > 0
+        ? rect.height / rect.width
+        : (isMobile ? 0.68 : 0.44);
+      const targetH = Math.max(240, Math.min(460, Math.round(targetW * ratio)));
+      wrap.innerHTML = renderPosterSVG(film, true, targetH, targetW, true);
+    }
+
     function openFilmModal(filmId) {
       const film = getFilmById(filmId);
       if (!film) return;
       state.modalFilmId = filmId;
 
-      const isMobileModal = window.innerWidth < 640;
-      document.getElementById('modalPosterWrap').innerHTML = isMobileModal
-        ? renderPosterSVG(film, true, 270, 480)
-        : renderPosterSVG(film, true, 300, 800);
-      document.getElementById('modalRankBadge').textContent =
-        film.rank === 1 ? '#1 • ÅRETS MÄSTERVERK' : `#${film.rank} • TOPP 10`;
       document.getElementById('modalYearText').textContent = film.year;
       document.getElementById('modalGenre').textContent = film.genre;
       document.getElementById('modalRuntime').textContent = film.runtime;
@@ -2419,6 +2446,8 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden';
+
+      renderModalPoster(film);
     }
 
     function closeFilmModal() {
@@ -2718,6 +2747,23 @@
           }
         });
       }
+
+      let lastPosterH = getCardPosterHeight();
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          const nextPosterH = getCardPosterHeight();
+          if (nextPosterH !== lastPosterH) {
+            lastPosterH = nextPosterH;
+            if (state.viewMode === 'year') renderYearView();
+            else renderArchiveView();
+          }
+          if (state.modalFilmId) {
+            renderModalPoster(getFilmById(state.modalFilmId));
+          }
+        }, 150);
+      });
 
       updateRepertoireUI();
       renderYearView();
