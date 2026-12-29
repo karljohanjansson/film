@@ -444,13 +444,12 @@
 
         <!-- Innehåll -->
         <div class="p-4 sm:p-7 lg:p-8">
-          <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-2.5 sm:mb-3">
-            <div class="flex items-center font-mono text-[11px] sm:text-xs tracking-[0.18em] text-cinema-gold uppercase">
-              <span id="modalYearText">1966</span>
-            </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-cinema-muted">
-              <span id="modalGenre" class="px-2.5 py-0.5 sm:py-1 rounded-full bg-white/5 border border-white/10">Drama</span>
-              <span id="modalRuntime" class="px-2.5 py-0.5 sm:py-1 rounded-full bg-white/5 border border-white/10">85 min</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-2.5 sm:mb-3 font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase">
+            <span id="modalYearText" class="text-cinema-gold">1966</span>
+            <div class="flex items-center gap-2 text-cinema-muted">
+              <span id="modalGenre">Drama</span>
+              <span class="text-white/25">•</span>
+              <span id="modalRuntime">85 min</span>
             </div>
           </div>
 
@@ -468,7 +467,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3">
               <span class="font-mono text-[10px] tracking-[0.22em] text-cinema-gold uppercase">Streama eller hyr filmen</span>
             </div>
-            <div id="modalStreamingLinks" class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <div id="modalStreamingLinks" class="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
               <!-- Genereras via JS -->
             </div>
           </div>
@@ -1905,8 +1904,8 @@
       }
 
       const cls = size === 'lg'
-        ? 'inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-cinema-gold/15 border border-white/15 hover:border-cinema-gold/50 text-xs font-medium text-cinema-ivory hover:text-cinema-goldLight transition'
-        : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-cinema-gold/15 border border-white/10 hover:border-cinema-gold/40 text-[10px] font-mono text-cinema-ivory/85 hover:text-cinema-goldLight transition';
+        ? 'inline-flex items-center shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-white/5 hover:bg-cinema-gold/15 border border-white/15 hover:border-cinema-gold/50 text-xs font-medium text-cinema-ivory hover:text-cinema-goldLight transition'
+        : 'inline-flex items-center shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-cinema-gold/15 border border-white/10 hover:border-cinema-gold/40 text-[10px] font-mono text-cinema-ivory/85 hover:text-cinema-goldLight transition';
 
       return links.map(link => `
         <a
@@ -1915,12 +1914,9 @@
           rel="noopener noreferrer"
           onclick="event.stopPropagation()"
           class="${cls}"
-          title="Se ${escapeHTML(film.title)} på ${link.name}${link.typeLabel ? ' (' + link.typeLabel + ')' : ''}"
+          title="Se ${escapeHTML(film.title)} på ${link.name}"
         >
-          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${link.dot}"></span>
           <span>${link.name}</span>
-          ${size === 'lg' && link.typeLabel ? `<span class="text-[10px] font-mono text-cinema-muted/80">• ${link.typeLabel}</span>` : ''}
-          <span class="opacity-50 text-[9px]">↗</span>
         </a>
       `).join('');
     }
@@ -2198,7 +2194,7 @@
             </div>
 
             <div class="space-y-3 sm:space-y-4 pt-3 sm:pt-4 border-t border-white/10">
-              <div class="flex flex-wrap items-center gap-1.5">
+              <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
                 ${renderStreamingBadges(film, 'sm', 4)}
               </div>
               <div class="flex items-center justify-end">
@@ -2255,7 +2251,7 @@
               </p>
             </div>
 
-            <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex flex-wrap items-center gap-1.5">
+            <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
               ${renderStreamingBadges(film, 'sm', 3)}
             </div>
           </div>
