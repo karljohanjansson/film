@@ -258,19 +258,17 @@
   <div id="pageContent">
   <!-- KORTLISTA FÖR VALT ÅRTAL (Alla 10 filmer synliga samtidigt i en bild) -->
   <section id="yearShortlistBar" class="relative z-20 bg-cinema-surface border-b border-cinema-gold/25">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 sm:mb-2.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
         <div class="flex items-center gap-2.5">
           <span class="w-2 h-2 rounded-full bg-cinema-gold shadow-[0_0_8px_#d4af37]"></span>
-          <span class="font-mono text-[10px] tracking-[0.22em] text-cinema-gold uppercase">Årets Topp 10</span>
-          <span class="text-white/20">•</span>
-          <span id="shortlistYear" class="font-serif text-xl sm:text-2xl font-semibold text-cinema-ivory leading-none">1966</span>
+          <span id="shortlistYear" class="font-serif text-2xl sm:text-3xl font-semibold text-cinema-ivory leading-none">1966</span>
         </div>
         <span class="font-mono text-[10px] text-cinema-muted hidden sm:inline">Klicka på en film för detaljer och streaminglänkar</span>
       </div>
 
       <!-- En enda lodrät rad med alla 10 filmer (#1–#10) -->
-      <div id="shortlistItems" class="flex flex-col gap-1">
+      <div id="shortlistItems" class="flex flex-col gap-1.5">
         <!-- Genereras via JS -->
       </div>
     </div>
@@ -351,12 +349,7 @@
         </p>
       </div>
 
-      <!-- Plats #1: Årets Mästerverk (Widescreen-kort) -->
-      <div id="rankOneContainer" class="mb-10">
-        <!-- Genereras via JS -->
-      </div>
-
-      <!-- Plats #2–#10: Luftigt 3×3 Galleri -->
+      <!-- Alla 10 filmer i enhetligt galleri -->
       <div id="rankRestContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Genereras via JS -->
       </div>
@@ -2100,24 +2093,24 @@
         return `
           <div
             onclick="openFilmModal('${film.id}')"
-            class="group cursor-pointer flex items-center justify-between gap-3 px-3 py-1 sm:py-1.5 rounded-lg border transition ${
+            class="group cursor-pointer flex items-center justify-between gap-3 px-3.5 py-1.5 sm:py-2 rounded-lg border transition ${
               isFirst
                 ? 'bg-cinema-gold/10 border-cinema-gold/30 hover:bg-cinema-gold/15'
                 : 'bg-white/[0.02] border-white/[0.05] hover:bg-white/[0.06] hover:border-cinema-gold/30'
             }"
           >
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="font-mono text-[11px] w-7 shrink-0 ${isFirst ? 'text-cinema-gold font-bold' : 'text-cinema-muted'}">#${film.rank}</span>
-              <span class="font-serif text-sm sm:text-base font-medium text-cinema-ivory group-hover:text-cinema-goldLight truncate transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono text-xs w-7 shrink-0 ${isFirst ? 'text-cinema-gold font-bold' : 'text-cinema-muted'}">#${film.rank}</span>
+              <span class="font-serif text-base sm:text-lg font-medium text-cinema-ivory group-hover:text-cinema-goldLight truncate transition">
                 ${escapeHTML(film.title)}
               </span>
-              <span class="text-xs text-cinema-muted truncate hidden sm:inline">— ${escapeHTML(film.director)}</span>
+              <span class="text-sm text-cinema-muted truncate hidden sm:inline">— ${escapeHTML(film.director)}</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="hidden md:inline font-mono text-[10px] text-cinema-muted/80 px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/5">
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="hidden md:inline font-mono text-[11px] text-cinema-muted/80 px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/5">
                 ${escapeHTML(film.genre)}
               </span>
-              <span class="hidden lg:inline font-mono text-[10px] text-cinema-muted/70 w-14 text-right">${escapeHTML(film.runtime)}</span>
+              <span class="hidden lg:inline font-mono text-[11px] text-cinema-muted/70 w-14 text-right">${escapeHTML(film.runtime)}</span>
               <button
                 type="button"
                 onclick="toggleRepertoire('${film.id}', event)"
@@ -2125,7 +2118,7 @@
                 title="${saved ? 'Ta bort från Min Repertoar' : 'Spara i Min Repertoar'}"
                 aria-label="${saved ? 'Ta bort från Min Repertoar' : 'Spara i Min Repertoar'}"
               >
-                <svg class="w-3.5 h-3.5" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+                <svg class="w-4 h-4" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
               </button>
             </div>
           </div>
@@ -2256,14 +2249,9 @@
       if (yearDisplay) yearDisplay.textContent = year;
       if (editorialText) editorialText.textContent = era.desc;
 
-      const rankOne = document.getElementById('rankOneContainer');
       const rankRest = document.getElementById('rankRestContainer');
-
-      if (rankOne && films.length > 0) {
-        rankOne.innerHTML = renderRankOneCard(films[0]);
-      }
       if (rankRest) {
-        rankRest.innerHTML = films.slice(1).map(f => renderFilmCard(f, false)).join('');
+        rankRest.innerHTML = films.map(f => renderFilmCard(f, false)).join('');
       }
     }
 
