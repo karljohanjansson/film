@@ -323,12 +323,12 @@
         <!-- Sökfält -->
         <div class="relative flex-1">
           <svg class="w-4 h-4 text-cinema-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="searchInput" type="text" placeholder="Sök bland 770 filmer (titel, regissör, år, genre)..." class="w-full bg-cinema-black/80 border border-white/10 focus:border-cinema-gold/60 rounded-xl pl-10 pr-9 py-2.5 text-base sm:text-sm text-cinema-ivory placeholder:text-cinema-muted/70 outline-none transition" />
+          <input id="searchInput" type="text" placeholder="Sök bland 770 filmer (titel, regissör, år, genre, tjänst)..." class="w-full bg-cinema-black/80 border border-white/10 focus:border-cinema-gold/60 rounded-xl pl-10 pr-9 py-2.5 text-base sm:text-sm text-cinema-ivory placeholder:text-cinema-muted/70 outline-none transition" />
           <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-cinema-muted hover:text-cinema-ivory text-xs font-mono">✕</button>
         </div>
 
-        <!-- Filter: Årtionde & Genre -->
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+        <!-- Filter: Årtionde, Genre & Streamingtjänst -->
+        <div class="flex flex-wrap lg:flex-nowrap items-center gap-2.5">
           <select id="decadeFilter" class="bg-cinema-black/80 border border-white/10 focus:border-cinema-gold/60 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-cinema-ivory outline-none">
             <option value="all">Alla årtionden</option>
             <option value="1950">1950-talet</option>
@@ -343,6 +343,10 @@
 
           <select id="genreFilter" class="bg-cinema-black/80 border border-white/10 focus:border-cinema-gold/60 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-cinema-ivory outline-none">
             <option value="all">Alla genrer</option>
+          </select>
+
+          <select id="streamingFilter" class="bg-cinema-black/80 border border-white/10 focus:border-cinema-gold/60 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-cinema-ivory outline-none">
+            <option value="all">Alla streamingtjänster</option>
           </select>
 
           <!-- Mobil vy-växlare -->
@@ -1697,6 +1701,7 @@
       searchQuery: '',
       decadeFilter: 'all',
       genreFilter: 'all',
+      streamingFilter: 'all',
       archiveLimit: 24,
       modalFilmId: null,
       repertoire: loadSavedRepertoire()
@@ -1889,7 +1894,14 @@
     }
 
     function renderStreamingBadges(film, size = 'sm', maxCount = 3) {
-      const links = getStreamingLinksForFilm(film).slice(0, Math.min(maxCount, 3));
+      let links = getStreamingLinksForFilm(film);
+      if (state.streamingFilter && state.streamingFilter !== 'all') {
+        links = [
+          ...links.filter(l => l.key === state.streamingFilter),
+          ...links.filter(l => l.key !== state.streamingFilter)
+        ];
+      }
+      links = links.slice(0, Math.min(maxCount, 3));
       const textCls = size === 'lg'
         ? 'font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase'
         : 'font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase';
@@ -2287,8 +2299,13 @@
         if (state.genreFilter !== 'all') {
           if (film.genre !== state.genreFilter) return false;
         }
+        if (state.streamingFilter !== 'all') {
+          const hasService = getStreamingLinksForFilm(film).some(l => l.key === state.streamingFilter);
+          if (!hasService) return false;
+        }
         if (q) {
-          const hay = `${film.title} ${film.director} ${film.year} ${film.genre} ${film.desc}`.toLowerCase();
+          const services = getStreamingLinksForFilm(film).map(l => l.name).join(' ');
+          const hay = `${film.title} ${film.director} ${film.year} ${film.genre} ${film.desc} ${services}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2339,17 +2356,20 @@
       state.searchQuery = '';
       state.decadeFilter = 'all';
       state.genreFilter = 'all';
+      state.streamingFilter = 'all';
       state.archiveLimit = 24;
 
       const searchInput = document.getElementById('searchInput');
       const clearBtn = document.getElementById('clearSearchBtn');
       const decadeSel = document.getElementById('decadeFilter');
       const genreSel = document.getElementById('genreFilter');
+      const streamingSel = document.getElementById('streamingFilter');
 
       if (searchInput) searchInput.value = '';
       if (clearBtn) clearBtn.classList.add('hidden');
       if (decadeSel) decadeSel.value = 'all';
       if (genreSel) genreSel.value = 'all';
+      if (streamingSel) streamingSel.value = 'all';
 
       renderArchiveView();
     }
@@ -2638,6 +2658,26 @@
         });
       }
 
+      // Populera streamingtjänst-filter med antal tillgängliga filmer
+      const streamingSelect = document.getElementById('streamingFilter');
+      if (streamingSelect) {
+        const serviceCounts = new Map();
+        ALL_FILMS.forEach(film => {
+          getStreamingLinksForFilm(film).forEach(link => {
+            serviceCounts.set(link.key, (serviceCounts.get(link.key) || 0) + 1);
+          });
+        });
+        const sortedServices = [...serviceCounts.entries()]
+          .map(([key, count]) => ({ key, name: STREAMING_SERVICES[key].name, count }))
+          .sort((a, b) => a.name.localeCompare(b.name, 'sv'));
+        sortedServices.forEach(svc => {
+          const opt = document.createElement('option');
+          opt.value = svc.key;
+          opt.textContent = `${svc.name} (${svc.count})`;
+          streamingSelect.appendChild(opt);
+        });
+      }
+
       // Rendera 35mm-tidslinjen (årtionden + 77 år)
       renderTimelineDecades();
       renderTimeline();
@@ -2679,6 +2719,18 @@
           state.genreFilter = e.target.value;
           state.archiveLimit = 24;
           if (state.genreFilter !== 'all' && state.viewMode !== 'archive') {
+            setViewMode('archive');
+          } else if (state.viewMode === 'archive') {
+            renderArchiveView();
+          }
+        });
+      }
+
+      if (streamingSelect) {
+        streamingSelect.addEventListener('change', e => {
+          state.streamingFilter = e.target.value;
+          state.archiveLimit = 24;
+          if (state.streamingFilter !== 'all' && state.viewMode !== 'archive') {
             setViewMode('archive');
           } else if (state.viewMode === 'archive') {
             renderArchiveView();
