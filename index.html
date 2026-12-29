@@ -1868,9 +1868,31 @@
     const YEARS = Object.keys(FILMS_BY_YEAR).map(Number).sort((a, b) => a - b);
     const GENRES_SET = new Set();
 
+    // Deterministisk hash för konsekvent men rik visuell variation per film
+    function hashFilmSeed(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
     YEARS.forEach(year => {
       const yearFilms = [...FILMS_BY_YEAR[year], ...(EXTRA_FILMS_BY_YEAR[year] || [])];
+      const usedVariantByMotif = {};
       yearFilms.forEach((f, idx) => {
+        const motif = f[6] || 'noir';
+        const seed = hashFilmSeed(`${year}-${idx + 1}|${f[0]}|${f[1]}`);
+        // Garantera att filmer med samma motiv under samma år alltid får olika varianter (0..3)
+        const taken = usedVariantByMotif[motif] || [];
+        let variant = seed % 4;
+        while (taken.includes(variant) && taken.length < 4) {
+          variant = (variant + 1) % 4;
+        }
+        taken.push(variant);
+        usedVariantByMotif[motif] = taken;
+
         const filmObj = {
           id: `${year}-${idx + 1}`,
           year,
@@ -1881,7 +1903,9 @@
           runtime: f[3],
           desc: f[4],
           palette: f[5],
-          motif: f[6]
+          motif,
+          seed,
+          posterVariant: variant
         };
         ALL_FILMS.push(filmObj);
         GENRES_SET.add(f[2]);
@@ -1916,122 +1940,698 @@
     };
 
     // =========================================================================
-    // 4. PROCEDURAL ART-HOUSE AFFISCHGENERATOR (SVG i Criterion/MUBI-stil)
+    // 4. PROCEDURAL ART-HOUSE AFFISCHGENERATOR (48 Criterion/MUBI-varianter)
     // =========================================================================
     function renderPosterSVG(film, isWide = false, customHeight = null, customWidth = null, isModal = false) {
       const [c1, c2, c3] = film.palette;
       const w = customWidth || (isWide ? 800 : 400);
       const h = customHeight || (isWide ? 335 : 340);
       const uid = `g-${film.id}-${isWide ? 'w' : 'p'}-${w}x${h}${isModal ? '-m' : ''}`;
+      const seed = film.seed ?? hashFilmSeed(`${film.id}|${film.title}`);
+      const variant = film.posterVariant ?? (seed % 4);
+      const flip = ((seed >>> 3) & 1) === 1;
+      const bgStyle = (seed >>> 5) % 4;
+      const frameStyle = (seed >>> 7) % 3;
+      const s = Math.min(w, h); // Referensskala för proportionella cirklar/linjer
+      const cx = w * 0.5;
+      const cy = h * 0.44;
+      const dir = flip ? -1 : 1;
 
+      // Bakgrundsljus (4 stämningsfulla ljuslägen)
+      let bgDef = '';
+      let bgFill = `url(#${uid}-bg)`;
+      if (bgStyle === 0) {
+        bgDef = `
+          <radialGradient id="${uid}-bg" cx="50%" cy="36%" r="74%">
+            <stop offset="0%" stop-color="${c2}"/>
+            <stop offset="100%" stop-color="${c3}"/>
+          </radialGradient>`;
+      } else if (bgStyle === 1) {
+        const lx = flip ? '70%' : '30%';
+        bgDef = `
+          <radialGradient id="${uid}-bg" cx="${lx}" cy="26%" r="78%">
+            <stop offset="0%" stop-color="${c2}"/>
+            <stop offset="65%" stop-color="${c3}" stop-opacity="0.96"/>
+            <stop offset="100%" stop-color="${c3}"/>
+          </radialGradient>`;
+      } else if (bgStyle === 2) {
+        bgDef = `
+          <linearGradient id="${uid}-bg" x1="${flip ? '100%' : '0%'}" y1="0%" x2="${flip ? '0%' : '100%'}" y2="100%">
+            <stop offset="0%" stop-color="${c2}"/>
+            <stop offset="52%" stop-color="${c3}"/>
+            <stop offset="100%" stop-color="${c3}"/>
+          </linearGradient>`;
+      } else {
+        bgDef = `
+          <linearGradient id="${uid}-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${c3}"/>
+            <stop offset="44%" stop-color="${c2}"/>
+            <stop offset="100%" stop-color="${c3}"/>
+          </linearGradient>`;
+      }
+
+      // 48 handgjorda minimalistiska Criterion/MUBI-kompositioner (12 motivfamiljer × 4 varianter)
+      let extraDefs = '';
       let motifMarkup = '';
       switch (film.motif) {
         case 'beam':
-          motifMarkup = `
-            <polygon points="${w * 0.5},0 ${w * 0.12},${h} ${w * 0.88},${h}" fill="url(#${uid}-lin)" opacity="0.45"/>
-            <circle cx="${w * 0.5}" cy="${h * 0.28}" r="${isWide ? 48 : 58}" fill="${c1}" opacity="0.85"/>
-          `;
+          if (variant === 0) {
+            // Klassisk projektorstråle med lysande glöd
+            motifMarkup = `
+              <circle cx="${cx}" cy="${h * 0.3}" r="${s * 0.32}" fill="url(#${uid}-glow)" opacity="0.55"/>
+              <polygon points="${cx},0 ${w * 0.1},${h} ${w * 0.9},${h}" fill="url(#${uid}-lin)" opacity="0.46"/>
+              <line x1="${cx}" y1="0" x2="${w * 0.1}" y2="${h}" stroke="${c1}" stroke-opacity="0.22" stroke-width="1"/>
+              <line x1="${cx}" y1="0" x2="${w * 0.9}" y2="${h}" stroke="${c1}" stroke-opacity="0.22" stroke-width="1"/>
+              <circle cx="${cx}" cy="${h * 0.3}" r="${s * 0.15}" fill="${c1}" opacity="0.9"/>
+              <circle cx="${cx}" cy="${h * 0.3}" r="${s * 0.22}" fill="none" stroke="${c1}" stroke-opacity="0.32" stroke-width="1"/>
+            `;
+          } else if (variant === 1) {
+            // Dramatisk diagonal scenstrålkastare mot oval scengolvsyta
+            const sx = flip ? w * 0.86 : w * 0.14;
+            const ex1 = flip ? w * 0.18 : w * 0.42;
+            const ex2 = flip ? w * 0.58 : w * 0.82;
+            const ec = (ex1 + ex2) * 0.5;
+            motifMarkup = `
+              <polygon points="${sx},0 ${ex1},${h * 0.74} ${ex2},${h * 0.74}" fill="url(#${uid}-lin)" opacity="0.52"/>
+              <ellipse cx="${ec}" cy="${h * 0.74}" rx="${w * 0.21}" ry="${h * 0.058}" fill="${c1}" opacity="0.32"/>
+              <ellipse cx="${ec}" cy="${h * 0.74}" rx="${w * 0.13}" ry="${h * 0.03}" fill="${c1}" opacity="0.74"/>
+              <circle cx="${sx}" cy="${h * 0.06}" r="${s * 0.035}" fill="#f5f2eb" opacity="0.85"/>
+            `;
+          } else if (variant === 2) {
+            // Tre vertikala katedralstrålar med svävande ljusgloria
+            motifMarkup = `
+              <rect x="${w * 0.24}" y="0" width="${w * 0.1}" height="${h}" fill="url(#${uid}-lin)" opacity="0.34"/>
+              <rect x="${w * 0.45}" y="0" width="${w * 0.1}" height="${h}" fill="url(#${uid}-lin)" opacity="0.56"/>
+              <rect x="${w * 0.66}" y="0" width="${w * 0.1}" height="${h}" fill="url(#${uid}-lin)" opacity="0.34"/>
+              <circle cx="${cx}" cy="${h * 0.38}" r="${s * 0.26}" fill="url(#${uid}-glow)" opacity="0.45"/>
+              <line x1="${w * 0.14}" y1="${h * 0.62}" x2="${w * 0.86}" y2="${h * 0.62}" stroke="#f5f2eb" stroke-opacity="0.24" stroke-width="1"/>
+              <circle cx="${cx}" cy="${h * 0.38}" r="${s * 0.125}" fill="${c1}" opacity="0.88"/>
+            `;
+          } else {
+            // Korsande fyrljusstrålar från upphöjd ljuskälla
+            motifMarkup = `
+              <circle cx="${cx}" cy="${h * 0.26}" r="${s * 0.24}" fill="url(#${uid}-glow)" opacity="0.55"/>
+              <polygon points="${cx},${h * 0.26} 0,${h * 0.04} 0,${h * 0.46}" fill="url(#${uid}-lin)" opacity="0.38"/>
+              <polygon points="${cx},${h * 0.26} ${w},${h * 0.04} ${w},${h * 0.46}" fill="url(#${uid}-lin)" opacity="0.38"/>
+              <line x1="${cx}" y1="${h * 0.26}" x2="${cx}" y2="${h * 0.82}" stroke="${c1}" stroke-opacity="0.38" stroke-width="1.5"/>
+              <circle cx="${cx}" cy="${h * 0.26}" r="${s * 0.085}" fill="${c1}" opacity="0.95"/>
+              <circle cx="${cx}" cy="${h * 0.26}" r="${s * 0.16}" fill="none" stroke="${c1}" stroke-opacity="0.4" stroke-width="1"/>
+            `;
+          }
           break;
+
         case 'horizon':
-          motifMarkup = `
-            <rect x="0" y="${h * 0.58}" width="${w}" height="${h * 0.42}" fill="${c2}" opacity="0.72"/>
-            <circle cx="${w * 0.5}" cy="${h * 0.58}" r="${isWide ? 55 : 68}" fill="${c1}" opacity="0.9"/>
-            <line x1="0" y1="${h * 0.58}" x2="${w}" y2="${h * 0.58}" stroke="#f5f2eb" stroke-opacity="0.35" stroke-width="1"/>
-          `;
+          if (variant === 0) {
+            // Klassisk halvsänkt sol över glittrande horisontlinje
+            const hy = h * 0.56;
+            motifMarkup = `
+              <circle cx="${cx}" cy="${hy}" r="${s * 0.34}" fill="url(#${uid}-glow)" opacity="0.42"/>
+              <circle cx="${cx}" cy="${hy}" r="${s * 0.21}" fill="${c1}" opacity="0.9"/>
+              <rect x="0" y="${hy}" width="${w}" height="${h - hy}" fill="${c2}" opacity="0.78"/>
+              <line x1="0" y1="${hy}" x2="${w}" y2="${hy}" stroke="#f5f2eb" stroke-opacity="0.4" stroke-width="1"/>
+              <line x1="${cx - w * 0.16}" y1="${hy + 12}" x2="${cx + w * 0.16}" y2="${hy + 12}" stroke="${c1}" stroke-opacity="0.55" stroke-width="1.5"/>
+              <line x1="${cx - w * 0.1}" y1="${hy + 22}" x2="${cx + w * 0.1}" y2="${hy + 22}" stroke="${c1}" stroke-opacity="0.38" stroke-width="1.2"/>
+              <line x1="${cx - w * 0.05}" y1="${hy + 32}" x2="${cx + w * 0.05}" y2="${hy + 32}" stroke="${c1}" stroke-opacity="0.25" stroke-width="1"/>
+            `;
+          } else if (variant === 1) {
+            // Perspektivisk ökenväg mot låg sol (Saul Bass-känsla)
+            const hy = h * 0.52;
+            motifMarkup = `
+              <circle cx="${cx}" cy="${hy - s * 0.06}" r="${s * 0.26}" fill="url(#${uid}-glow)" opacity="0.45"/>
+              <circle cx="${cx}" cy="${hy - s * 0.06}" r="${s * 0.15}" fill="${c1}" opacity="0.9"/>
+              <rect x="0" y="${hy}" width="${w}" height="${h - hy}" fill="${c3}" opacity="0.82"/>
+              <polygon points="${cx},${hy} ${w * 0.18},${h} ${w * 0.82},${h}" fill="${c2}" opacity="0.55"/>
+              <line x1="${cx}" y1="${hy}" x2="${w * 0.18}" y2="${h}" stroke="${c1}" stroke-opacity="0.5" stroke-width="1.2"/>
+              <line x1="${cx}" y1="${hy}" x2="${w * 0.82}" y2="${h}" stroke="${c1}" stroke-opacity="0.5" stroke-width="1.2"/>
+              <line x1="${cx}" y1="${hy + 8}" x2="${cx}" y2="${h}" stroke="#f5f2eb" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6 8"/>
+              <line x1="0" y1="${hy}" x2="${w}" y2="${hy}" stroke="#f5f2eb" stroke-opacity="0.32" stroke-width="1"/>
+            `;
+          } else if (variant === 2) {
+            // Minimalistiska bergsryggar / dyner i lager under hög himlakropp
+            const sx = flip ? w * 0.32 : w * 0.68;
+            motifMarkup = `
+              <circle cx="${sx}" cy="${h * 0.28}" r="${s * 0.24}" fill="url(#${uid}-glow)" opacity="0.42"/>
+              <circle cx="${sx}" cy="${h * 0.28}" r="${s * 0.13}" fill="${c1}" opacity="0.88"/>
+              <path d="M0,${h * 0.62} L${w * 0.26},${h * 0.44} L${w * 0.54},${h * 0.58} L${w * 0.82},${h * 0.42} L${w},${h * 0.56} L${w},${h} L0,${h} Z" fill="${c2}" opacity="0.58"/>
+              <path d="M0,${h * 0.72} L${w * 0.36},${h * 0.56} L${w * 0.66},${h * 0.68} L${w},${h * 0.58} L${w},${h} L0,${h} Z" fill="${c3}" opacity="0.85"/>
+              <path d="M0,${h * 0.62} L${w * 0.26},${h * 0.44} L${w * 0.54},${h * 0.58} L${w * 0.82},${h * 0.42} L${w},${h * 0.56}" fill="none" stroke="${c1}" stroke-opacity="0.35" stroke-width="1"/>
+            `;
+          } else {
+            // Monumental kanjon / klippsilhuetter som ramar in glödande horisont
+            motifMarkup = `
+              <circle cx="${cx}" cy="${h * 0.46}" r="${s * 0.28}" fill="url(#${uid}-glow)" opacity="0.45"/>
+              <circle cx="${cx}" cy="${h * 0.46}" r="${s * 0.16}" fill="${c1}" opacity="0.9"/>
+              <polygon points="0,${h * 0.26} ${w * 0.26},${h * 0.26} ${w * 0.36},${h * 0.66} 0,${h * 0.66}" fill="${c3}" opacity="0.9"/>
+              <polygon points="${w},${h * 0.3} ${w * 0.74},${h * 0.3} ${w * 0.64},${h * 0.66} ${w},${h * 0.66}" fill="${c3}" opacity="0.9"/>
+              <rect x="0" y="${h * 0.66}" width="${w}" height="${h * 0.34}" fill="${c2}" opacity="0.65"/>
+              <line x1="0" y1="${h * 0.66}" x2="${w}" y2="${h * 0.66}" stroke="${c1}" stroke-opacity="0.45" stroke-width="1"/>
+            `;
+          }
           break;
+
         case 'crescent':
-          motifMarkup = `
-            <circle cx="${w * 0.5}" cy="${h * 0.42}" r="${isWide ? 62 : 76}" fill="${c1}" opacity="0.9"/>
-            <circle cx="${w * 0.5 + (isWide ? 24 : 28)}" cy="${h * 0.42 - 12}" r="${isWide ? 56 : 68}" fill="${c3}"/>
-          `;
+          if (variant === 0) {
+            // Klassisk månskära (äkta SVG-mask) med fin omloppsring och stjärnor
+            extraDefs = `
+              <mask id="${uid}-m0" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
+                <rect width="${w}" height="${h}" fill="white"/>
+                <circle cx="${cx + dir * s * 0.085}" cy="${cy - s * 0.04}" r="${s * 0.2}" fill="black"/>
+              </mask>`;
+            motifMarkup = `
+              <circle cx="${cx}" cy="${cy}" r="${s * 0.3}" fill="none" stroke="${c1}" stroke-opacity="0.2" stroke-width="1"/>
+              <circle cx="${cx}" cy="${cy}" r="${s * 0.22}" fill="${c1}" opacity="0.92" mask="url(#${uid}-m0)"/>
+              <circle cx="${w * 0.22}" cy="${h * 0.24}" r="1.5" fill="#f5f2eb" opacity="0.65"/>
+              <circle cx="${w * 0.78}" cy="${h * 0.2}" r="1.8" fill="${c1}" opacity="0.7"/>
+              <circle cx="${w * 0.74}" cy="${h * 0.64}" r="1.3" fill="#f5f2eb" opacity="0.5"/>
+              <circle cx="${w * 0.26}" cy="${h * 0.68}" r="1.2" fill="#f5f2eb" opacity="0.45"/>
+            `;
+          } else if (variant === 1) {
+            // Fem månfaser (äkta SVG-masker) på en tunn himmelslinje
+            const py = h * 0.46;
+            const r = s * 0.078;
+            const xs = [w * 0.18, w * 0.34, cx, w * 0.66, w * 0.82];
+            extraDefs = `
+              <mask id="${uid}-m1a" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="white"/><circle cx="${xs[0] + r * 0.45}" cy="${py}" r="${r * 0.92}" fill="black"/></mask>
+              <mask id="${uid}-m1b" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="white"/><circle cx="${xs[1] + r * 0.9}" cy="${py}" r="${r * 0.88}" fill="black"/></mask>
+              <mask id="${uid}-m1c" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="white"/><circle cx="${xs[3] - r * 0.9}" cy="${py}" r="${r * 0.88}" fill="black"/></mask>
+              <mask id="${uid}-m1d" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="white"/><circle cx="${xs[4] - r * 0.45}" cy="${py}" r="${r * 0.92}" fill="black"/></mask>`;
+            motifMarkup = `
+              <line x1="${w * 0.08}" y1="${py}" x2="${w * 0.92}" y2="${py}" stroke="${c1}" stroke-opacity="0.25" stroke-width="1"/>
+              <circle cx="${xs[0]}" cy="${py}" r="${r}" fill="${c1}" opacity="0.82" mask="url(#${uid}-m1a)"/>
+              <circle cx="${xs[1]}" cy="${py}" r="${r}" fill="${c1}" opacity="0.88" mask="url(#${uid}-m1b)"/>
+              <circle cx="${xs[2]}" cy="${py}" r="${r * 1.12}" fill="${c1}" opacity="0.95"/>
+              <circle cx="${xs[3]}" cy="${py}" r="${r}" fill="${c1}" opacity="0.88" mask="url(#${uid}-m1c)"/>
+              <circle cx="${xs[4]}" cy="${py}" r="${r}" fill="${c1}" opacity="0.82" mask="url(#${uid}-m1d)"/>
+            `;
+          } else if (variant === 2) {
+            // Hög månskära (äkta SVG-mask) med bruten vattenspegling
+            const hy = h * 0.62;
+            extraDefs = `
+              <mask id="${uid}-m2" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
+                <rect width="${w}" height="${h}" fill="white"/>
+                <circle cx="${cx + dir * s * 0.06}" cy="${h * 0.32 - s * 0.03}" r="${s * 0.145}" fill="black"/>
+              </mask>`;
+            motifMarkup = `
+              <circle cx="${cx}" cy="${h * 0.32}" r="${s * 0.16}" fill="${c1}" opacity="0.92" mask="url(#${uid}-m2)"/>
+              <rect x="0" y="${hy}" width="${w}" height="${h - hy}" fill="${c3}" opacity="0.72"/>
+              <line x1="0" y1="${hy}" x2="${w}" y2="${hy}" stroke="#f5f2eb" stroke-opacity="0.24" stroke-width="1"/>
+              <line x1="${cx - w * 0.12}" y1="${hy + 14}" x2="${cx + w * 0.12}" y2="${hy + 14}" stroke="${c1}" stroke-opacity="0.55" stroke-width="1.5"/>
+              <line x1="${cx - w * 0.08}" y1="${hy + 25}" x2="${cx + w * 0.08}" y2="${hy + 25}" stroke="${c1}" stroke-opacity="0.38" stroke-width="1.2"/>
+              <line x1="${cx - w * 0.04}" y1="${hy + 36}" x2="${cx + w * 0.04}" y2="${hy + 36}" stroke="${c1}" stroke-opacity="0.24" stroke-width="1"/>
+            `;
+          } else {
+            // Månskära (äkta SVG-mask) inramad i nattligt valvfönster
+            const aw = w * 0.38;
+            const ax = cx - aw * 0.5;
+            extraDefs = `
+              <mask id="${uid}-m3" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
+                <rect width="${w}" height="${h}" fill="white"/>
+                <circle cx="${cx + dir * s * 0.055}" cy="${h * 0.36 - s * 0.025}" r="${s * 0.125}" fill="black"/>
+              </mask>`;
+            motifMarkup = `
+              <path d="M${ax},${h * 0.78} L${ax},${h * 0.36} A${aw * 0.5},${aw * 0.5} 0 0,1 ${ax + aw},${h * 0.36} L${ax + aw},${h * 0.78} Z" fill="${c2}" fill-opacity="0.35" stroke="${c1}" stroke-opacity="0.52" stroke-width="1.2"/>
+              <circle cx="${cx}" cy="${h * 0.36}" r="${s * 0.14}" fill="${c1}" opacity="0.92" mask="url(#${uid}-m3)"/>
+            `;
+          }
           break;
+
         case 'aperture':
-          motifMarkup = `
-            <circle cx="${w * 0.5}" cy="${h * 0.44}" r="${isWide ? 85 : 105}" fill="none" stroke="${c1}" stroke-width="1.5" opacity="0.6"/>
-            <circle cx="${w * 0.5}" cy="${h * 0.44}" r="${isWide ? 52 : 66}" fill="none" stroke="${c1}" stroke-width="1" opacity="0.85"/>
-            <circle cx="${w * 0.5}" cy="${h * 0.44}" r="${isWide ? 22 : 28}" fill="${c1}" opacity="0.9"/>
-            <line x1="${w * 0.5}" y1="0" x2="${w * 0.5}" y2="${h}" stroke="${c1}" stroke-opacity="0.18"/>
-            <line x1="0" y1="${h * 0.44}" x2="${w}" y2="${h * 0.44}" stroke="${c1}" stroke-opacity="0.18"/>
-          `;
+          if (variant === 0) {
+            // Klassiska koncentriska kameralinser med hårkors
+            motifMarkup = `
+              <circle cx="${cx}" cy="${cy}" r="${s * 0.32}" fill="none" stroke="${c1}" stroke-width="1.4" opacity="0.55"/>
+              <circle cx="${cx}" cy="${cy}" r="${s * 0.21}" fill="none" stroke="${c1}" stroke-width="1" opacity="0.82"/>
+              <circle cx="${cx}" cy="${cy}" r="${s * 0.09}" fill="${c1}" opacity="0.92"/>
+              <line x1="${cx}" y1="0" x2="${cx}" y2="${h}" stroke="${c1}" stroke-opacity="0.18"/>
+              <line x1="0" y1="${cy}" x2="${w}" y2="${cy}" stroke="${c1}" stroke-opacity="0.18"/>
+            `;
+          } else if (variant === 1) {
+            // Vertigo-inspirerad hypnotisk förskjuten ring-spiral
+            let rings = '';
+            for (let i = 0; i < 6; i++) {
+              const r = s * (0.34 - i * 0.048);
+              const ox = dir * i * 5.5;
+              const oy = (i % 2 === 0 ? -1 : 1) * i * 2.5;
+              rings += `<circle cx="${cx + ox}" cy="${cy + oy}" r="${r}" fill="none" stroke="${i % 2 === 0 ? c1 : '#f5f2eb'}" stroke-width="${i === 5 ? 1.8 : 1.1}" opacity="${(0.32 + i * 0.1).toFixed(2)}"/>`;
+            }
+            motifMarkup = `${rings}<circle cx="${cx + dir * 28}" cy="${cy}" r="${s * 0.04}" fill="${c1}" opacity="0.95"/>`;
+          } else if (variant === 2) {
+            // Geometrisk 6-bladig kamerabländare
+            const rOut = s * 0.3;
+            const rIn = s * 0.13;
+            let blades = '';
+            for (let i = 0; i < 6; i++) {
+              const a1 = (i * Math.PI) / 3;
+              const a2 = ((i + 1) * Math.PI) / 3;
+              const x1 = cx + Math.cos(a1) * rOut;
+              const y1 = cy + Math.sin(a1) * rOut;
+              const x2 = cx + Math.cos(a2) * rIn;
+              const y2 = cy + Math.sin(a2) * rIn;
+              blades += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c1}" stroke-width="1.3" opacity="0.72"/>`;
+            }
+            motifMarkup = `
+              <circle cx="${cx}" cy="${cy}" r="${rOut}" fill="${c2}" fill-opacity="0.28" stroke="${c1}" stroke-width="1.4" opacity="0.75"/>
+              ${blades}
+              <circle cx="${cx}" cy="${cy}" r="${rIn}" fill="${c3}" stroke="${c1}" stroke-width="1.2" opacity="0.92"/>
+              <circle cx="${cx}" cy="${cy}" r="${s * 0.055}" fill="${c1}" opacity="0.9"/>
+            `;
+          } else {
+            // Sömlöst voyeuristiskt nyckelhål i mörker
+            motifMarkup = `
+              <circle cx="${cx}" cy="${h * 0.44}" r="${s * 0.31}" fill="url(#${uid}-glow)" opacity="0.35"/>
+              <circle cx="${cx}" cy="${h * 0.44}" r="${s * 0.31}" fill="none" stroke="${c1}" stroke-opacity="0.22" stroke-width="1"/>
+              <g opacity="0.88">
+                <circle cx="${cx}" cy="${h * 0.35}" r="${s * 0.115}" fill="${c1}"/>
+                <polygon points="${cx - s * 0.05},${h * 0.4} ${cx + s * 0.05},${h * 0.4} ${cx + s * 0.105},${h * 0.72} ${cx - s * 0.105},${h * 0.72}" fill="${c1}"/>
+              </g>
+            `;
+          }
           break;
+
         case 'neon':
-          motifMarkup = `
-            <rect x="${w * 0.18}" y="${h * 0.22}" width="${w * 0.64}" height="${h * 0.48}" rx="4" fill="none" stroke="${c1}" stroke-width="2.5" opacity="0.9"/>
-            <rect x="${w * 0.23}" y="${h * 0.28}" width="${w * 0.54}" height="${h * 0.36}" rx="2" fill="none" stroke="${c2}" stroke-width="1.5" opacity="0.8"/>
-            <line x1="${w * 0.1}" y1="${h * 0.78}" x2="${w * 0.9}" y2="${h * 0.78}" stroke="${c1}" stroke-width="2" opacity="0.45"/>
-          `;
+          if (variant === 0) {
+            // Klassiska dubbla neonramar med speglingslinje
+            motifMarkup = `
+              <rect x="${w * 0.17}" y="${h * 0.2}" width="${w * 0.66}" height="${h * 0.48}" rx="4" fill="none" stroke="${c1}" stroke-width="2.4" opacity="0.9"/>
+              <rect x="${w * 0.22}" y="${h * 0.26}" width="${w * 0.56}" height="${h * 0.36}" rx="2" fill="none" stroke="${c2}" stroke-width="1.5" opacity="0.85"/>
+              <line x1="${w * 0.12}" y1="${h * 0.77}" x2="${w * 0.88}" y2="${h * 0.77}" stroke="${c1}" stroke-width="2" opacity="0.5"/>
+              <line x1="${w * 0.24}" y1="${h * 0.82}" x2="${w * 0.76}" y2="${h * 0.82}" stroke="${c2}" stroke-width="1.2" opacity="0.4"/>
+            `;
+          } else if (variant === 1) {
+            // Synth-perspektivgolv mot delad neonsol (äkta SVG-mask för ränderna)
+            const hy = h * 0.56;
+            extraDefs = `
+              <mask id="${uid}-mneon" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
+                <rect width="${w}" height="${h}" fill="white"/>
+                <rect x="0" y="${hy - s * 0.105}" width="${w}" height="4" fill="black"/>
+                <rect x="0" y="${hy - s * 0.04}" width="${w}" height="5" fill="black"/>
+              </mask>`;
+            let grid = '';
+            for (let i = -3; i <= 3; i++) {
+              grid += `<line x1="${cx + i * 24}" y1="${hy}" x2="${cx + i * 74}" y2="${h}" stroke="${c1}" stroke-opacity="0.32" stroke-width="1"/>`;
+            }
+            for (let j = 1; j <= 4; j++) {
+              const gy = hy + (h - hy) * (j * j / 16);
+              grid += `<line x1="0" y1="${gy.toFixed(1)}" x2="${w}" y2="${gy.toFixed(1)}" stroke="${c2}" stroke-opacity="0.35" stroke-width="1"/>`;
+            }
+            motifMarkup = `
+              <circle cx="${cx}" cy="${hy - s * 0.08}" r="${s * 0.28}" fill="url(#${uid}-glow)" opacity="0.42"/>
+              <circle cx="${cx}" cy="${hy - s * 0.08}" r="${s * 0.19}" fill="${c1}" opacity="0.88" mask="url(#${uid}-mneon)"/>
+              <rect x="0" y="${hy}" width="${w}" height="${h - hy}" fill="${c3}" opacity="0.86"/>
+              ${grid}
+              <line x1="0" y1="${hy}" x2="${w}" y2="${hy}" stroke="${c1}" stroke-width="1.8" opacity="0.85"/>
+            `;
+          } else if (variant === 2) {
+            // Oändlig neonportal-tunnel
+            let portals = '';
+            for (let i = 0; i < 5; i++) {
+              const insetX = w * (0.12 + i * 0.075);
+              const insetY = h * (0.14 + i * 0.068);
+              const pw = w - insetX * 2;
+              const ph = h * 0.78 - insetY * 1.45;
+              if (pw > 16 && ph > 16) {
+                portals += `<rect x="${insetX.toFixed(1)}" y="${insetY.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="3" fill="none" stroke="${i % 2 === 0 ? c1 : c2}" stroke-width="${(2.2 - i * 0.3).toFixed(1)}" opacity="${(0.92 - i * 0.14).toFixed(2)}"/>`;
+              }
+            }
+            motifMarkup = portals;
+          } else {
+            // Vertikala neonskyltar & regnstrimmor i natten
+            const bx = flip ? w * 0.62 : w * 0.24;
+            motifMarkup = `
+              <rect x="${bx}" y="${h * 0.16}" width="${w * 0.14}" height="${h * 0.52}" rx="3" fill="none" stroke="${c1}" stroke-width="2.2" opacity="0.9"/>
+              <line x1="${bx + w * 0.07}" y1="${h * 0.22}" x2="${bx + w * 0.07}" y2="${h * 0.62}" stroke="${c1}" stroke-width="1.2" opacity="0.55"/>
+              <rect x="${w - bx - w * 0.1}" y="${h * 0.28}" width="${w * 0.08}" height="${h * 0.36}" rx="2" fill="none" stroke="${c2}" stroke-width="1.6" opacity="0.8"/>
+              <line x1="${w * 0.18}" y1="${h * 0.12}" x2="${w * 0.12}" y2="${h * 0.44}" stroke="#f5f2eb" stroke-opacity="0.16" stroke-width="1"/>
+              <line x1="${w * 0.54}" y1="${h * 0.08}" x2="${w * 0.48}" y2="${h * 0.48}" stroke="#f5f2eb" stroke-opacity="0.16" stroke-width="1"/>
+              <line x1="${w * 0.86}" y1="${h * 0.16}" x2="${w * 0.8}" y2="${h * 0.54}" stroke="#f5f2eb" stroke-opacity="0.16" stroke-width="1"/>
+              <line x1="${w * 0.14}" y1="${h * 0.76}" x2="${w * 0.86}" y2="${h * 0.76}" stroke="${c1}" stroke-opacity="0.45" stroke-width="1.5"/>
+            `;
+          }
           break;
+
         case 'symmetry':
-          motifMarkup = `
-            <rect x="${w * 0.28}" y="${h * 0.16}" width="${w * 0.44}" height="${h * 0.58}" fill="${c2}" opacity="0.55" stroke="${c1}" stroke-opacity="0.6"/>
-            <line x1="${w * 0.5}" y1="${h * 0.1}" x2="${w * 0.5}" y2="${h * 0.82}" stroke="${c1}" stroke-width="1.5" opacity="0.8"/>
-            <circle cx="${w * 0.5}" cy="${h * 0.45}" r="${isWide ? 34 : 44}" fill="none" stroke="#f5f2eb" stroke-opacity="0.45"/>
-          `;
+          if (variant === 0) {
+            // Klassisk symmetrisk spegelaxel & cirkel
+            motifMarkup = `
+              <rect x="${w * 0.27}" y="${h * 0.16}" width="${w * 0.46}" height="${h * 0.58}" fill="${c2}" opacity="0.5" stroke="${c1}" stroke-opacity="0.6"/>
+              <line x1="${cx}" y1="${h * 0.1}" x2="${cx}" y2="${h * 0.82}" stroke="${c1}" stroke-width="1.5" opacity="0.82"/>
+              <circle cx="${cx}" cy="${h * 0.45}" r="${s * 0.14}" fill="none" stroke="#f5f2eb" stroke-opacity="0.5" stroke-width="1.2"/>
+            `;
+          } else if (variant === 1) {
+            // Kubricksk enpunktsperspektiv-korridor
+            motifMarkup = `
+              <line x1="0" y1="0" x2="${w * 0.36}" y2="${h * 0.34}" stroke="${c1}" stroke-opacity="0.32" stroke-width="1"/>
+              <line x1="${w}" y1="0" x2="${w * 0.64}" y2="${h * 0.34}" stroke="${c1}" stroke-opacity="0.32" stroke-width="1"/>
+              <line x1="0" y1="${h}" x2="${w * 0.36}" y2="${h * 0.62}" stroke="${c1}" stroke-opacity="0.32" stroke-width="1"/>
+              <line x1="${w}" y1="${h}" x2="${w * 0.64}" y2="${h * 0.62}" stroke="${c1}" stroke-opacity="0.32" stroke-width="1"/>
+              <rect x="${w * 0.18}" y="${h * 0.18}" width="${w * 0.64}" height="${h * 0.58}" fill="none" stroke="${c1}" stroke-opacity="0.35" stroke-width="1"/>
+              <rect x="${w * 0.28}" y="${h * 0.27}" width="${w * 0.44}" height="${h * 0.4}" fill="${c2}" fill-opacity="0.35" stroke="${c1}" stroke-opacity="0.58" stroke-width="1.2"/>
+              <rect x="${w * 0.38}" y="${h * 0.36}" width="${w * 0.24}" height="${h * 0.22}" fill="${c1}" fill-opacity="0.78"/>
+            `;
+          } else if (variant === 2) {
+            // Klassisk symmetrisk arkitekturbåge / portal
+            const aw = w * 0.46;
+            const ax = cx - aw * 0.5;
+            const iw = w * 0.24;
+            const ix = cx - iw * 0.5;
+            motifMarkup = `
+              <path d="M${ax},${h * 0.78} L${ax},${h * 0.4} A${aw * 0.5},${aw * 0.5} 0 0,1 ${ax + aw},${h * 0.4} L${ax + aw},${h * 0.78} Z" fill="${c2}" fill-opacity="0.45" stroke="${c1}" stroke-opacity="0.65" stroke-width="1.4"/>
+              <path d="M${ix},${h * 0.78} L${ix},${h * 0.48} A${iw * 0.5},${iw * 0.5} 0 0,1 ${ix + iw},${h * 0.48} L${ix + iw},${h * 0.78} Z" fill="${c1}" fill-opacity="0.82"/>
+              <line x1="${w * 0.16}" y1="${h * 0.78}" x2="${w * 0.84}" y2="${h * 0.78}" stroke="#f5f2eb" stroke-opacity="0.35" stroke-width="1"/>
+            `;
+          } else {
+            // Schweizisk modernistisk tvilling-halvcirkel runt central axel
+            const r = s * 0.22;
+            motifMarkup = `
+              <path d="M${cx - 8},${cy - r} A${r},${r} 0 0,0 ${cx - 8},${cy + r} Z" fill="${c1}" opacity="0.86"/>
+              <path d="M${cx + 8},${cy - r} A${r},${r} 0 0,1 ${cx + 8},${cy + r} Z" fill="${c2}" opacity="0.8" stroke="${c1}" stroke-opacity="0.6" stroke-width="1"/>
+              <line x1="${cx}" y1="${h * 0.12}" x2="${cx}" y2="${h * 0.78}" stroke="#f5f2eb" stroke-opacity="0.5" stroke-width="1"/>
+            `;
+          }
           break;
+
         case 'waves':
-          motifMarkup = `
-            <path d="M0,${h*0.55} Q${w*0.25},${h*0.42} ${w*0.5},${h*0.55} T${w},${h*0.55} L${w},${h} L0,${h} Z" fill="${c2}" opacity="0.6"/>
-            <path d="M0,${h*0.66} Q${w*0.25},${h*0.56} ${w*0.5},${h*0.66} T${w},${h*0.66} L${w},${h} L0,${h} Z" fill="${c1}" opacity="0.35"/>
-            <circle cx="${w * 0.5}" cy="${h * 0.32}" r="${isWide ? 28 : 34}" fill="${c1}" opacity="0.85"/>
-          `;
+          if (variant === 0) {
+            // Klassiska lyriska vågor under glödande himlakropp
+            motifMarkup = `
+              <circle cx="${cx}" cy="${h * 0.3}" r="${s * 0.22}" fill="url(#${uid}-glow)" opacity="0.45"/>
+              <circle cx="${cx}" cy="${h * 0.3}" r="${s * 0.12}" fill="${c1}" opacity="0.88"/>
+              <path d="M0,${h * 0.54} Q${w * 0.25},${h * 0.42} ${cx},${h * 0.54} T${w},${h * 0.54} L${w},${h} L0,${h} Z" fill="${c2}" opacity="0.62"/>
+              <path d="M0,${h * 0.66} Q${w * 0.25},${h * 0.56} ${cx},${h * 0.66} T${w},${h * 0.66} L${w},${h} L0,${h} Z" fill="${c1}" opacity="0.35"/>
+            `;
+          } else if (variant === 1) {
+            // Koncentriska vattenringar kring en lysande droppe
+            let rip = '';
+            for (let i = 1; i <= 5; i++) {
+              rip += `<ellipse cx="${cx}" cy="${h * 0.56}" rx="${w * (0.08 + i * 0.078)}" ry="${h * (0.025 + i * 0.028)}" fill="none" stroke="${i % 2 === 1 ? c1 : '#f5f2eb'}" stroke-width="1.1" opacity="${(0.75 - i * 0.11).toFixed(2)}"/>`;
+            }
+            motifMarkup = `
+              ${rip}
+              <line x1="${cx}" y1="${h * 0.12}" x2="${cx}" y2="${h * 0.46}" stroke="${c1}" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 5"/>
+              <circle cx="${cx}" cy="${h * 0.56}" r="${s * 0.032}" fill="${c1}" opacity="0.95"/>
+            `;
+          } else if (variant === 2) {
+            // Sex parallella böljande kontur- / vindlinjer
+            let curves = '';
+            for (let i = 0; i < 6; i++) {
+              const y = h * (0.28 + i * 0.09);
+              const amp = (i % 2 === 0 ? 1 : -1) * h * 0.055;
+              curves += `<path d="M0,${y} Q${w * 0.25},${y - amp} ${cx},${y} T${w},${y}" fill="none" stroke="${i === 2 ? c1 : '#f5f2eb'}" stroke-width="${i === 2 ? 2 : 1.1}" opacity="${i === 2 ? 0.88 : (0.22 + i * 0.06).toFixed(2)}"/>`;
+            }
+            motifMarkup = curves;
+          } else {
+            // Stilla fjord / två kustlinjer som ramar in solpelare på vatten
+            const hy = h * 0.55;
+            motifMarkup = `
+              <circle cx="${cx}" cy="${h * 0.34}" r="${s * 0.2}" fill="url(#${uid}-glow)" opacity="0.45"/>
+              <circle cx="${cx}" cy="${h * 0.34}" r="${s * 0.11}" fill="${c1}" opacity="0.9"/>
+              <path d="M0,${hy} Q${w * 0.22},${hy - h * 0.14} ${w * 0.42},${hy} Z" fill="${c3}" opacity="0.9"/>
+              <path d="M${w * 0.58},${hy} Q${w * 0.78},${hy - h * 0.12} ${w},${hy} Z" fill="${c3}" opacity="0.9"/>
+              <rect x="0" y="${hy}" width="${w}" height="${h - hy}" fill="${c2}" opacity="0.55"/>
+              <rect x="${cx - w * 0.04}" y="${hy}" width="${w * 0.08}" height="${h - hy}" fill="url(#${uid}-lin)" opacity="0.55"/>
+              <line x1="0" y1="${hy}" x2="${w}" y2="${hy}" stroke="#f5f2eb" stroke-opacity="0.3" stroke-width="1"/>
+            `;
+          }
           break;
+
         case 'monolith':
-          motifMarkup = `
-            <rect x="${w * 0.41}" y="${h * 0.16}" width="${w * 0.18}" height="${h * 0.58}" fill="${c3}" stroke="${c1}" stroke-width="1.5" opacity="0.95"/>
-            <circle cx="${w * 0.5}" cy="${h * 0.16}" r="${isWide ? 42 : 52}" fill="${c1}" opacity="0.25"/>
-          `;
+          if (variant === 0) {
+            // Klassisk svart monolit mot mjuk solgloria
+            motifMarkup = `
+              <circle cx="${cx}" cy="${h * 0.2}" r="${s * 0.28}" fill="url(#${uid}-glow)" opacity="0.52"/>
+              <circle cx="${cx}" cy="${h * 0.2}" r="${s * 0.11}" fill="${c1}" opacity="0.78"/>
+              <rect x="${w * 0.41}" y="${h * 0.18}" width="${w * 0.18}" height="${h * 0.58}" fill="${c3}" stroke="${c1}" stroke-width="1.5" opacity="0.96"/>
+            `;
+          } else if (variant === 1) {
+            // Öppen lysande dörröppning som kastar en ljusmatta framåt i mörkret
+            motifMarkup = `
+              <polygon points="${w * 0.42},${h * 0.66} ${w * 0.58},${h * 0.66} ${w * 0.8},${h} ${w * 0.2},${h}" fill="url(#${uid}-lin)" opacity="0.48"/>
+              <rect x="${w * 0.42}" y="${h * 0.18}" width="${w * 0.16}" height="${h * 0.48}" fill="${c1}" opacity="0.88"/>
+              <rect x="${w * 0.42}" y="${h * 0.18}" width="${w * 0.16}" height="${h * 0.48}" fill="none" stroke="#f5f2eb" stroke-opacity="0.5" stroke-width="1"/>
+            `;
+          } else if (variant === 2) {
+            // Geometrisk uppåtstigande trappa mot lysande himmelscirkel
+            let steps = '';
+            const n = 6;
+            for (let i = 0; i < n; i++) {
+              const sx = flip ? w * (0.72 - i * 0.085) : w * (0.18 + i * 0.085);
+              const sy = h * (0.68 - i * 0.075);
+              steps += `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${(w * 0.12).toFixed(1)}" height="${(h - sy).toFixed(1)}" fill="${c3}" stroke="${c1}" stroke-opacity="0.48" stroke-width="1"/>`;
+            }
+            const orbX = flip ? w * 0.24 : w * 0.76;
+            motifMarkup = `
+              <circle cx="${orbX}" cy="${h * 0.22}" r="${s * 0.22}" fill="url(#${uid}-glow)" opacity="0.42"/>
+              <circle cx="${orbX}" cy="${h * 0.22}" r="${s * 0.12}" fill="${c1}" opacity="0.88"/>
+              ${steps}
+            `;
+          } else {
+            // Tre strama tempelpelare med glödande ljusspalter emellan
+            motifMarkup = `
+              <rect x="${w * 0.22}" y="${h * 0.14}" width="${w * 0.56}" height="${h * 0.62}" fill="${c1}" opacity="0.18"/>
+              <rect x="${w * 0.24}" y="${h * 0.14}" width="${w * 0.14}" height="${h * 0.64}" fill="${c3}" stroke="${c1}" stroke-opacity="0.45" stroke-width="1"/>
+              <rect x="${w * 0.43}" y="${h * 0.14}" width="${w * 0.14}" height="${h * 0.64}" fill="${c3}" stroke="${c1}" stroke-opacity="0.65" stroke-width="1.2"/>
+              <rect x="${w * 0.62}" y="${h * 0.14}" width="${w * 0.14}" height="${h * 0.64}" fill="${c3}" stroke="${c1}" stroke-opacity="0.45" stroke-width="1"/>
+              <line x1="${w * 0.16}" y1="${h * 0.78}" x2="${w * 0.84}" y2="${h * 0.78}" stroke="${c1}" stroke-opacity="0.45" stroke-width="1"/>
+            `;
+          }
           break;
+
         case 'eclipse':
-          motifMarkup = `
-            <circle cx="${w * 0.5}" cy="${h * 0.44}" r="${isWide ? 62 : 76}" fill="${c1}" opacity="0.9"/>
-            <circle cx="${w * 0.5}" cy="${h * 0.44}" r="${isWide ? 55 : 68}" fill="${c3}"/>
-          `;
+          if (variant === 0) {
+            // Total solförmörkelse med mjuk korona & diamantring-glimt
+            const r = s * 0.23;
+            motifMarkup = `
+              <circle cx="${cx}" cy="${cy}" r="${r * 1.55}" fill="url(#${uid}-glow)" opacity="0.5"/>
+              <circle cx="${cx}" cy="${cy}" r="${r * 1.24}" fill="none" stroke="${c1}" stroke-opacity="0.24" stroke-width="1"/>
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="${c1}" opacity="0.94"/>
+              <circle cx="${cx}" cy="${cy}" r="${r * 0.89}" fill="${c3}"/>
+              <circle cx="${cx + dir * r * 0.72}" cy="${cy - r * 0.64}" r="${s * 0.032}" fill="#f5f2eb" opacity="0.96"/>
+            `;
+          } else if (variant === 1) {
+            // Konjunktion — två himlakroppar längs en lutad bana
+            const r = s * 0.17;
+            motifMarkup = `
+              <line x1="${w * 0.12}" y1="${h * 0.68}" x2="${w * 0.88}" y2="${h * 0.22}" stroke="${c1}" stroke-opacity="0.28" stroke-width="1"/>
+              <circle cx="${cx - dir * s * 0.12}" cy="${cy + s * 0.06}" r="${r}" fill="${c1}" opacity="0.88"/>
+              <circle cx="${cx + dir * s * 0.1}" cy="${cy - s * 0.05}" r="${r * 0.92}" fill="${c3}" stroke="${c1}" stroke-opacity="0.7" stroke-width="1.3"/>
+            `;
+          } else if (variant === 2) {
+            // Minimalistisk planet med lutad omloppsring
+            const r = s * 0.17;
+            extraDefs = `
+              <mask id="${uid}-mplan" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
+                <rect width="${w}" height="${h}" fill="white"/>
+                <circle cx="${cx + dir * r * 0.36}" cy="${cy - r * 0.16}" r="${r * 0.86}" fill="black"/>
+              </mask>`;
+            motifMarkup = `
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="${c3}" stroke="${c1}" stroke-opacity="0.25" stroke-width="1"/>
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="${c1}" opacity="0.9" mask="url(#${uid}-mplan)"/>
+              <ellipse cx="${cx}" cy="${cy}" rx="${s * 0.35}" ry="${s * 0.085}" transform="rotate(${flip ? 22 : -22} ${cx} ${cy})" fill="none" stroke="${c1}" stroke-width="1.8" opacity="0.85"/>
+              <ellipse cx="${cx}" cy="${cy}" rx="${s * 0.4}" ry="${s * 0.11}" transform="rotate(${flip ? 22 : -22} ${cx} ${cy})" fill="none" stroke="#f5f2eb" stroke-width="0.9" opacity="0.32"/>
+            `;
+          } else {
+            // Delad ljus-och-skugga-cirkel i kompassring
+            const r = s * 0.21;
+            motifMarkup = `
+              <circle cx="${cx}" cy="${cy}" r="${r * 1.32}" fill="none" stroke="#f5f2eb" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="4 6"/>
+              <path d="M${cx},${cy - r} A${r},${r} 0 0,0 ${cx},${cy + r} Z" fill="${c1}" opacity="0.9"/>
+              <path d="M${cx},${cy - r} A${r},${r} 0 0,1 ${cx},${cy + r} Z" fill="${c3}" stroke="${c1}" stroke-opacity="0.6" stroke-width="1.2"/>
+              <line x1="${cx}" y1="${cy - r * 1.45}" x2="${cx}" y2="${cy + r * 1.45}" stroke="${c1}" stroke-opacity="0.4" stroke-width="1"/>
+            `;
+          }
           break;
+
         case 'prism':
-          motifMarkup = `
-            <polygon points="${w*0.5},${h*0.16} ${w*0.22},${h*0.72} ${w*0.78},${h*0.72}" fill="none" stroke="${c1}" stroke-width="2" opacity="0.85"/>
-            <polygon points="${w*0.5},${h*0.26} ${w*0.32},${h*0.66} ${w*0.68},${h*0.66}" fill="${c2}" opacity="0.45"/>
-          `;
+          if (variant === 0) {
+            // Klassiskt glasprisma med brytande spektralstrålar (speglingsbar)
+            const inX = flip ? w : 0;
+            const hitX = flip ? w * 0.64 : w * 0.36;
+            const outStartX = flip ? w * 0.38 : w * 0.62;
+            const outEndX = flip ? 0 : w;
+            motifMarkup = `
+              <line x1="${inX}" y1="${h * 0.5}" x2="${hitX}" y2="${h * 0.46}" stroke="#f5f2eb" stroke-opacity="0.72" stroke-width="1.5"/>
+              <polygon points="${outStartX},${h * 0.44} ${outEndX},${h * 0.24} ${outEndX},${h * 0.42}" fill="${c1}" opacity="0.48"/>
+              <polygon points="${outStartX},${h * 0.46} ${outEndX},${h * 0.44} ${outEndX},${h * 0.62}" fill="${c2}" opacity="0.58"/>
+              <polygon points="${cx},${h * 0.16} ${w * 0.26},${h * 0.72} ${w * 0.74},${h * 0.72}" fill="${c3}" fill-opacity="0.7" stroke="${c1}" stroke-width="1.8" opacity="0.92"/>
+              <polygon points="${cx},${h * 0.28} ${w * 0.35},${h * 0.66} ${w * 0.65},${h * 0.66}" fill="${c2}" opacity="0.38"/>
+            `;
+          } else if (variant === 1) {
+            // Fasetterad Bauhaus-kristall / diamant
+            motifMarkup = `
+              <polygon points="${cx},${h * 0.14} ${w * 0.74},${cy} ${cx},${h * 0.76} ${w * 0.26},${cy}" fill="${c2}" fill-opacity="0.42" stroke="${c1}" stroke-width="1.6" opacity="0.9"/>
+              <polygon points="${cx},${h * 0.14} ${w * 0.74},${cy} ${cx},${cy}" fill="${c1}" opacity="0.42"/>
+              <polygon points="${cx},${h * 0.76} ${w * 0.26},${cy} ${cx},${cy}" fill="${c1}" opacity="0.24"/>
+              <line x1="${w * 0.26}" y1="${cy}" x2="${w * 0.74}" y2="${cy}" stroke="#f5f2eb" stroke-opacity="0.35" stroke-width="1"/>
+              <line x1="${cx}" y1="${h * 0.14}" x2="${cx}" y2="${h * 0.76}" stroke="#f5f2eb" stroke-opacity="0.35" stroke-width="1"/>
+            `;
+          } else if (variant === 2) {
+            // Två sammanslingrade trianglar runt lysande mittcirkel
+            motifMarkup = `
+              <polygon points="${cx},${h * 0.14} ${w * 0.24},${h * 0.66} ${w * 0.76},${h * 0.66}" fill="none" stroke="${c1}" stroke-width="1.6" opacity="0.85"/>
+              <polygon points="${cx},${h * 0.76} ${w * 0.24},${h * 0.24} ${w * 0.76},${h * 0.24}" fill="${c2}" fill-opacity="0.28" stroke="#f5f2eb" stroke-opacity="0.4" stroke-width="1.1"/>
+              <circle cx="${cx}" cy="${h * 0.45}" r="${s * 0.1}" fill="${c1}" opacity="0.9"/>
+            `;
+          } else {
+            // Strålande art-deco-solfjäder av ljusfält
+            motifMarkup = `
+              <polygon points="${cx},${h * 0.7} ${w * 0.12},${h * 0.22} ${w * 0.3},${h * 0.14}" fill="${c1}" opacity="0.28"/>
+              <polygon points="${cx},${h * 0.7} ${w * 0.34},${h * 0.12} ${w * 0.66},${h * 0.12}" fill="${c1}" opacity="0.52"/>
+              <polygon points="${cx},${h * 0.7} ${w * 0.7},${h * 0.14} ${w * 0.88},${h * 0.22}" fill="${c2}" opacity="0.55"/>
+              <circle cx="${cx}" cy="${h * 0.7}" r="${s * 0.11}" fill="${c1}" opacity="0.92"/>
+              <circle cx="${cx}" cy="${h * 0.7}" r="${s * 0.2}" fill="none" stroke="#f5f2eb" stroke-opacity="0.3" stroke-width="1"/>
+            `;
+          }
           break;
+
         case 'strip':
-          motifMarkup = `
-            <rect x="${w*0.12}" y="${h*0.2}" width="${w*0.2}" height="${h*0.52}" fill="${c1}" opacity="0.22" stroke="${c1}" stroke-opacity="0.5"/>
-            <rect x="${w*0.4}" y="${h*0.2}" width="${w*0.2}" height="${h*0.52}" fill="${c2}" opacity="0.45" stroke="${c1}" stroke-opacity="0.7"/>
-            <rect x="${w*0.68}" y="${h*0.2}" width="${w*0.2}" height="${h*0.52}" fill="${c1}" opacity="0.22" stroke="${c1}" stroke-opacity="0.5"/>
-          `;
+          if (variant === 0) {
+            // Klassisk tredelad triptyk med central fokuspunkt
+            motifMarkup = `
+              <rect x="${w * 0.13}" y="${h * 0.19}" width="${w * 0.2}" height="${h * 0.54}" fill="${c1}" opacity="0.2" stroke="${c1}" stroke-opacity="0.48"/>
+              <rect x="${w * 0.4}" y="${h * 0.19}" width="${w * 0.2}" height="${h * 0.54}" fill="${c2}" opacity="0.5" stroke="${c1}" stroke-opacity="0.78"/>
+              <rect x="${w * 0.67}" y="${h * 0.19}" width="${w * 0.2}" height="${h * 0.54}" fill="${c1}" opacity="0.2" stroke="${c1}" stroke-opacity="0.48"/>
+              <circle cx="${cx}" cy="${h * 0.46}" r="${s * 0.06}" fill="${c1}" opacity="0.92"/>
+            `;
+          } else if (variant === 1) {
+            // Rytmiska Saul Bass-staplar med visuell puls
+            const bars = [
+              [0.14, 0.34, 0.08, 0.42, 0.32],
+              [0.26, 0.22, 0.1, 0.54, 0.62],
+              [0.4, 0.15, 0.12, 0.61, 0.88],
+              [0.56, 0.26, 0.09, 0.5, 0.52],
+              [0.69, 0.38, 0.08, 0.38, 0.36],
+              [0.8, 0.3, 0.06, 0.46, 0.24]
+            ];
+            motifMarkup = bars.map(([bx, by, bw, bh, op], i) => {
+              const x = flip ? (1 - bx - bw) * w : bx * w;
+              return `<rect x="${x.toFixed(1)}" y="${(by * h).toFixed(1)}" width="${(bw * w).toFixed(1)}" height="${(bh * h).toFixed(1)}" fill="${i === 2 ? c1 : c2}" opacity="${op}" stroke="${c1}" stroke-opacity="0.4" stroke-width="0.8"/>`;
+            }).join('');
+          } else if (variant === 2) {
+            // Kinetiska diagonala skärningar med lysande accentstråk
+            const xA = flip ? w * 0.82 : w * 0.18;
+            const xB = flip ? w * 0.24 : w * 0.76;
+            motifMarkup = `
+              <polygon points="${xA},0 ${xA + dir * w * 0.14},0 ${xB + dir * w * 0.14},${h} ${xB},${h}" fill="${c2}" opacity="0.58"/>
+              <polygon points="${xA + dir * w * 0.2},0 ${xA + dir * w * 0.26},0 ${xB + dir * w * 0.26},${h} ${xB + dir * w * 0.2},${h}" fill="${c1}" opacity="0.82"/>
+              <line x1="${xA - dir * w * 0.05}" y1="0" x2="${xB - dir * w * 0.05}" y2="${h}" stroke="#f5f2eb" stroke-opacity="0.32" stroke-width="1"/>
+            `;
+          } else {
+            // Asymmetrisk Bauhaus-komposition i färgfält
+            const splitX = flip ? w * 0.38 : w * 0.62;
+            motifMarkup = `
+              <rect x="${w * 0.12}" y="${h * 0.16}" width="${splitX - w * 0.12}" height="${h * 0.32}" fill="${c2}" opacity="0.52"/>
+              <rect x="${splitX}" y="${h * 0.16}" width="${w * 0.88 - splitX}" height="${h * 0.58}" fill="${c1}" opacity="0.72"/>
+              <rect x="${w * 0.12}" y="${h * 0.48}" width="${splitX - w * 0.12}" height="${h * 0.26}" fill="${c3}" opacity="0.85"/>
+              <line x1="${splitX}" y1="${h * 0.12}" x2="${splitX}" y2="${h * 0.78}" stroke="#f5f2eb" stroke-opacity="0.45" stroke-width="1"/>
+              <line x1="${w * 0.12}" y1="${h * 0.48}" x2="${w * 0.88}" y2="${h * 0.48}" stroke="#f5f2eb" stroke-opacity="0.45" stroke-width="1"/>
+            `;
+          }
           break;
+
         default: // noir
-          motifMarkup = `
-            <polygon points="0,0 ${w*0.65},0 ${w*0.25},${h} 0,${h}" fill="${c2}" opacity="0.55"/>
-            <line x1="${w*0.65}" y1="0" x2="${w*0.25}" y2="${h}" stroke="${c1}" stroke-width="2" opacity="0.75"/>
-          `;
+          if (variant === 0) {
+            // Klassisk diagonal noir-skugga med skarp ljusegg
+            const topX = flip ? w * 0.35 : w * 0.65;
+            const botX = flip ? w * 0.75 : w * 0.25;
+            const sideX = flip ? w : 0;
+            motifMarkup = `
+              <polygon points="${sideX},0 ${topX},0 ${botX},${h} ${sideX},${h}" fill="${c2}" opacity="0.58"/>
+              <line x1="${topX}" y1="0" x2="${botX}" y2="${h}" stroke="${c1}" stroke-width="2" opacity="0.82"/>
+              <line x1="${topX + dir * 14}" y1="0" x2="${botX + dir * 14}" y2="${h}" stroke="#f5f2eb" stroke-opacity="0.22" stroke-width="1"/>
+            `;
+          } else if (variant === 1) {
+            // Ikoniska noir-persiennskuggor över dämpad ljuscirkel
+            let slats = '';
+            for (let i = 0; i < 8; i++) {
+              const y = h * (0.12 + i * 0.09);
+              slats += `<polygon points="0,${y} ${w},${y + dir * 24} ${w},${y + dir * 24 + 13} 0,${y + 13}" fill="${c3}" opacity="0.82"/>`;
+            }
+            motifMarkup = `
+              <circle cx="${cx + dir * w * 0.08}" cy="${h * 0.44}" r="${s * 0.24}" fill="${c1}" opacity="0.72"/>
+              ${slats}
+            `;
+          } else if (variant === 2) {
+            // Mörk storstadsgränd med en ensam gatlykta i fjärran
+            motifMarkup = `
+              <polygon points="0,0 ${w * 0.4},0 ${w * 0.44},${h * 0.68} 0,${h}" fill="${c3}" opacity="0.92"/>
+              <polygon points="${w},0 ${w * 0.6},0 ${w * 0.56},${h * 0.68} ${w},${h}" fill="${c3}" opacity="0.92"/>
+              <polygon points="${cx},${h * 0.34} ${w * 0.34},${h} ${w * 0.66},${h}" fill="url(#${uid}-lin)" opacity="0.5"/>
+              <circle cx="${cx}" cy="${h * 0.34}" r="${s * 0.16}" fill="url(#${uid}-glow)" opacity="0.55"/>
+              <circle cx="${cx}" cy="${h * 0.34}" r="${s * 0.055}" fill="${c1}" opacity="0.95"/>
+            `;
+          } else {
+            // Spröjsat nattfönster med vinklat ljusfall (korrekt speglat perspektiv)
+            const wx = flip ? w * 0.54 : w * 0.18;
+            const yTopL = flip ? h * 0.22 : h * 0.16;
+            const yTopR = flip ? h * 0.16 : h * 0.22;
+            const yBotL = flip ? h * 0.64 : h * 0.58;
+            const yBotR = flip ? h * 0.58 : h * 0.64;
+            const yMidL = (yTopL + yBotL) * 0.5;
+            const yMidR = (yTopR + yBotR) * 0.5;
+            motifMarkup = `
+              <polygon points="${wx},${yTopL} ${wx + w * 0.28},${yTopR} ${wx + w * 0.28},${yBotR} ${wx},${yBotL}" fill="${c1}" opacity="0.52"/>
+              <line x1="${wx + w * 0.14}" y1="${(yTopL + yTopR) * 0.5}" x2="${wx + w * 0.14}" y2="${(yBotL + yBotR) * 0.5}" stroke="${c3}" stroke-width="5"/>
+              <line x1="${wx}" y1="${yMidL}" x2="${wx + w * 0.28}" y2="${yMidR}" stroke="${c3}" stroke-width="5"/>
+              <polygon points="${wx},${yBotL} ${wx + w * 0.28},${yBotR} ${wx + w * 0.28 + dir * w * 0.16},${h} ${wx + dir * w * 0.16},${h}" fill="url(#${uid}-lin)" opacity="0.32"/>
+            `;
+          }
+      }
+
+      // 3 subtila galleriramar (alla trogna den ursprungliga Criterion-ramen)
+      let frameMarkup = '';
+      if (frameStyle === 0) {
+        frameMarkup = `<rect x="14" y="14" width="${w - 28}" height="${h - 28}" fill="none" stroke="#f5f2eb" stroke-opacity="0.15" stroke-width="1"/>`;
+      } else if (frameStyle === 1) {
+        frameMarkup = `
+          <rect x="12" y="12" width="${w - 24}" height="${h - 24}" fill="none" stroke="#f5f2eb" stroke-opacity="0.16" stroke-width="1"/>
+          <rect x="18" y="18" width="${w - 36}" height="${h - 36}" fill="none" stroke="#f5f2eb" stroke-opacity="0.07" stroke-width="1"/>
+        `;
+      } else {
+        const m = 14;
+        const t = 12;
+        frameMarkup = `
+          <rect x="${m}" y="${m}" width="${w - m * 2}" height="${h - m * 2}" fill="none" stroke="#f5f2eb" stroke-opacity="0.12" stroke-width="1"/>
+          <path d="M${m},${m + t} L${m},${m} L${m + t},${m} M${w - m - t},${m} L${w - m},${m} L${w - m},${m + t} M${m},${h - m - t} L${m},${h - m} L${m + t},${h - m} M${w - m - t},${h - m} L${w - m},${h - m} L${w - m},${h - m - t}" fill="none" stroke="${c1}" stroke-opacity="0.45" stroke-width="1.2"/>
+        `;
       }
 
       return `
         <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <radialGradient id="${uid}-rad" cx="50%" cy="38%" r="72%">
-              <stop offset="0%" stop-color="${c2}"/>
-              <stop offset="100%" stop-color="${c3}"/>
-            </radialGradient>
+            ${bgDef}
             <linearGradient id="${uid}-lin" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stop-color="${c1}" stop-opacity="0.85"/>
               <stop offset="100%" stop-color="${c3}" stop-opacity="0"/>
             </linearGradient>
+            <linearGradient id="${uid}-bot" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="${c3}" stop-opacity="0"/>
+              <stop offset="100%" stop-color="${c3}" stop-opacity="0.72"/>
+            </linearGradient>
+            <radialGradient id="${uid}-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${c1}" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="${uid}-clip">
+              <rect width="${w}" height="${h}"/>
+            </clipPath>
+            ${extraDefs}
           </defs>
 
           <!-- Bakgrund -->
-          <rect width="${w}" height="${h}" fill="url(#${uid}-rad)"/>
+          <rect width="${w}" height="${h}" fill="${bgFill}"/>
 
           <!-- Konstnärligt motiv -->
-          ${motifMarkup}
-
-          <!-- Subtil Criterion-ram -->
-          <rect x="14" y="14" width="${w - 28}" height="${h - 28}" fill="none" stroke="#f5f2eb" stroke-opacity="0.14" stroke-width="1"/>
+          <g clip-path="url(#${uid}-clip)">
+            ${motifMarkup}
+          </g>
 
           <!-- Botten-gradient för läsbarhet -->
-          <rect x="0" y="${h * 0.65}" width="${w}" height="${h * 0.35}" fill="url(#${uid}-lin)" opacity="0.15"/>
-          <text x="26" y="${h - 26}" fill="#f5f2eb" fill-opacity="0.7" font-family="'Inter', sans-serif" font-size="${isWide ? 12 : 11}" letter-spacing="2" text-transform="uppercase">
+          <rect x="0" y="${h * 0.66}" width="${w}" height="${h * 0.34}" fill="url(#${uid}-bot)"/>
+
+          <!-- Subtil Criterion-ram -->
+          ${frameMarkup}
+
+          <text x="26" y="${h - 26}" fill="#f5f2eb" fill-opacity="0.76" font-family="'Inter', sans-serif" font-size="${isWide ? 12 : 11}" letter-spacing="2" text-transform="uppercase">
             ${escapeHTML(film.director.toUpperCase())}
           </text>
         </svg>
