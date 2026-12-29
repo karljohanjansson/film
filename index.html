@@ -280,8 +280,8 @@
   <main class="relative z-10">
 
     <!-- 2. INTERAKTIV 35MM TIDSLINJE (FILMREMSA) -->
-    <section id="timelineSection" class="pt-0 mb-6 sm:mb-10">
-      <div class="filmstrip-track border-t-0 py-1.5 overflow-hidden">
+    <section id="timelineSection" class="pt-4 sm:pt-5 mb-6 sm:mb-10">
+      <div class="filmstrip-track py-1.5 overflow-hidden">
         <div class="sprockets mb-1.5"></div>
         <div class="relative">
           <div class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 bg-gradient-to-r from-[#0d0d11] to-transparent z-10"></div>
@@ -340,10 +340,9 @@
       <!-- Årsrubrik & Epok -->
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-8 border-b border-white/10">
         <div>
-          <div class="flex items-center gap-3 mb-2">
-            <span id="yearEraBadge" class="font-mono text-xs tracking-[0.22em] text-cinema-gold uppercase">1960-TALET • NYA VÅGEN</span>
-            <span class="w-8 h-px bg-cinema-gold/40"></span>
-            <span id="yearFilmCode" class="font-mono text-[11px] text-cinema-muted">35MM • 10 MÄSTERVERK</span>
+          <div class="mb-2.5">
+            <span id="yearEraDecade" class="block font-mono text-xs tracking-[0.22em] text-cinema-gold uppercase">1960-TALET</span>
+            <span id="yearEraSubtitle" class="block font-mono text-[11px] tracking-[0.18em] text-cinema-muted uppercase mt-1">NYA VÅGEN &amp; MODERNISM</span>
           </div>
           <h2 id="activeYearDisplay" class="font-serif text-6xl sm:text-8xl font-semibold tracking-tight text-cinema-ivory leading-none">1966</h2>
         </div>
@@ -2246,13 +2245,14 @@
 
       renderYearShortlist(year, films);
 
-      const eraBadge = document.getElementById('yearEraBadge');
-      const filmCode = document.getElementById('yearFilmCode');
+      const eraDecadeEl = document.getElementById('yearEraDecade');
+      const eraSubtitleEl = document.getElementById('yearEraSubtitle');
       const yearDisplay = document.getElementById('activeYearDisplay');
       const editorialText = document.getElementById('yearEditorialText');
 
-      if (eraBadge) eraBadge.textContent = era.name.toUpperCase();
-      if (filmCode) filmCode.textContent = `35MM • ${films.length} MÄSTERVERK`;
+      const [decadeTitle, ...summaryParts] = era.name.split(':');
+      if (eraDecadeEl) eraDecadeEl.textContent = decadeTitle.trim().toUpperCase();
+      if (eraSubtitleEl) eraSubtitleEl.textContent = summaryParts.join(':').trim().toUpperCase();
       if (yearDisplay) yearDisplay.textContent = year;
       if (editorialText) editorialText.textContent = era.desc;
 
