@@ -261,8 +261,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
         <div class="flex items-center gap-2.5">
-          <span class="w-2 h-2 rounded-full bg-cinema-gold shadow-[0_0_8px_#d4af37]"></span>
-          <span id="shortlistYear" class="font-serif text-2xl sm:text-3xl font-semibold text-cinema-ivory leading-none">1966</span>
+          <span class="w-2 h-2 rounded-full bg-cinema-gold shadow-[0_0_8px_#d4af37] shrink-0"></span>
+          <span id="shortlistYear" class="font-serif text-2xl sm:text-3xl font-semibold text-cinema-ivory leading-none lining-nums" style="font-variant-numeric: lining-nums;">1966</span>
         </div>
         <span class="font-mono text-[10px] text-cinema-muted hidden sm:inline">Klicka på en film för detaljer och streaminglänkar</span>
       </div>
@@ -1789,11 +1789,6 @@
 
           <!-- Subtil Criterion-ram -->
           <rect x="14" y="14" width="${w - 28}" height="${h - 28}" fill="none" stroke="#f5f2eb" stroke-opacity="0.14" stroke-width="1"/>
-
-          <!-- Topp-etikett -->
-          <text x="26" y="36" fill="#f5f2eb" fill-opacity="0.65" font-family="'JetBrains Mono', monospace" font-size="${isWide ? 11 : 10}" letter-spacing="2.5">
-            LUMIÈRE • ${film.year}
-          </text>
 
           <!-- Botten-gradient för läsbarhet -->
           <rect x="0" y="${h * 0.65}" width="${w}" height="${h * 0.35}" fill="url(#${uid}-lin)" opacity="0.15"/>
