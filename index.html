@@ -258,8 +258,8 @@
   <div id="pageContent">
   <!-- KORTLISTA FÖR VALT ÅRTAL (Alla 10 filmer synliga samtidigt i en bild) -->
   <section id="yearShortlistBar" class="relative z-20 bg-cinema-surface border-b border-cinema-gold/25">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 sm:mb-2.5">
         <div class="flex items-center gap-2.5">
           <span class="w-2 h-2 rounded-full bg-cinema-gold shadow-[0_0_8px_#d4af37]"></span>
           <span class="font-mono text-[10px] tracking-[0.22em] text-cinema-gold uppercase">Årets Topp 10</span>
@@ -280,35 +280,17 @@
   <main class="relative z-10">
 
     <!-- 2. INTERAKTIV 35MM TIDSLINJE (FILMREMSA) -->
-    <section id="timelineSection" class="pt-8 mb-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="font-mono text-[11px] tracking-[0.2em] text-cinema-gold uppercase">35MM Tidslinje</span>
-          <span class="text-xs text-cinema-muted hidden md:inline">• Dra, scrolla eller använd piltangenterna (← / →)</span>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <div id="timelineDecades" class="hidden sm:flex items-center gap-1 mr-1">
-            <!-- Årtionde-snabbval genereras via JS -->
-          </div>
-          <button id="prevYearBtn" onclick="stepYear(-1)" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-cinema-ivory transition disabled:opacity-30 disabled:cursor-not-allowed" aria-label="Föregående år">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-          </button>
-          <button id="nextYearBtn" onclick="stepYear(1)" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-cinema-ivory transition disabled:opacity-30 disabled:cursor-not-allowed" aria-label="Nästa år">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="filmstrip-track py-2 overflow-hidden">
-        <div class="sprockets mb-2"></div>
+    <section id="timelineSection" class="pt-0 mb-6 sm:mb-10">
+      <div class="filmstrip-track border-t-0 py-1.5 overflow-hidden">
+        <div class="sprockets mb-1.5"></div>
         <div class="relative">
           <div class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 bg-gradient-to-r from-[#0d0d11] to-transparent z-10"></div>
           <div class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 bg-gradient-to-l from-[#0d0d11] to-transparent z-10"></div>
-          <div id="filmstripScroll" class="relative flex items-center gap-1.5 overflow-x-auto no-scrollbar px-8 sm:px-14 py-1.5 cursor-grab active:cursor-grabbing select-none" role="tablist" aria-label="Välj årtal 1950–2026">
+          <div id="filmstripScroll" class="relative flex items-center gap-1.5 overflow-x-auto no-scrollbar px-8 sm:px-14 py-1 cursor-grab active:cursor-grabbing select-none" role="tablist" aria-label="Välj årtal 1950–2026">
             <!-- 77 år (1950–2026) genereras via JS -->
           </div>
         </div>
-        <div class="sprockets mt-2"></div>
+        <div class="sprockets mt-1.5"></div>
       </div>
     </section>
 
@@ -2119,7 +2101,7 @@
         return `
           <div
             onclick="openFilmModal('${film.id}')"
-            class="group cursor-pointer flex items-center justify-between gap-3 px-3 py-1.5 rounded-lg border transition ${
+            class="group cursor-pointer flex items-center justify-between gap-3 px-3 py-1 sm:py-1.5 rounded-lg border transition ${
               isFirst
                 ? 'bg-cinema-gold/10 border-cinema-gold/30 hover:bg-cinema-gold/15'
                 : 'bg-white/[0.02] border-white/[0.05] hover:bg-white/[0.06] hover:border-cinema-gold/30'
