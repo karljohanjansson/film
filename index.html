@@ -215,11 +215,8 @@
   <header id="siteHeader" class="border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <!-- Aktivt årtal -->
-      <button onclick="scrollToTop()" class="flex items-center gap-3 group text-left" aria-label="Till toppen">
-        <div class="w-8 h-8 rounded-full border border-cinema-gold/60 flex items-center justify-center bg-cinema-gold/10 group-hover:bg-cinema-gold/20 transition shrink-0">
-          <span class="w-2.5 h-2.5 rounded-full bg-cinema-gold shadow-[0_0_12px_#d4af37]"></span>
-        </div>
-        <span id="shortlistYear" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-cinema-ivory leading-none lining-nums" style="font-variant-numeric: lining-nums;">1966</span>
+      <button onclick="scrollToTop()" class="flex items-center group text-left" aria-label="Till toppen">
+        <span id="shortlistYear" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-cinema-ivory group-hover:text-cinema-goldLight transition leading-none lining-nums" style="font-variant-numeric: lining-nums;">1966</span>
       </button>
 
       <!-- Vy-växlare -->
@@ -324,16 +321,15 @@
 
     <!-- 3. ÅRSFOKUS (DE 10 BÄSTA FILMERNA FÖR VALT ÅR) -->
     <section id="yearViewContainer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-      <!-- Årsrubrik & Epok -->
-      <div class="mb-10 pb-8 border-b border-white/10">
+      <!-- Epok -->
+      <div class="mb-8 pb-6 border-b border-white/10">
         <div class="mb-2.5">
           <span id="yearEraDecade" class="block font-mono text-xs tracking-[0.22em] text-cinema-gold uppercase">1960-TALET</span>
           <span id="yearEraSubtitle" class="block font-mono text-[11px] tracking-[0.18em] text-cinema-muted uppercase mt-1">NYA VÅGEN &amp; MODERNISM</span>
         </div>
-        <p id="yearEditorialText" class="mb-5 text-base sm:text-lg text-cinema-muted max-w-xl leading-relaxed font-light italic font-serif">
+        <p id="yearEditorialText" class="text-base sm:text-lg text-cinema-muted max-w-xl leading-relaxed font-light italic font-serif">
           <!-- Epokens redaktionella text -->
         </p>
-        <h2 id="activeYearDisplay" class="font-serif text-6xl sm:text-8xl font-semibold tracking-tight text-cinema-ivory leading-none lining-nums" style="font-variant-numeric: lining-nums;">1966</h2>
       </div>
 
       <!-- Alla 10 filmer i enhetligt galleri -->
