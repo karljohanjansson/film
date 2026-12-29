@@ -214,15 +214,12 @@
   <!-- Fast toppnavigering (alltid överst, inget syns över eller genom den) -->
   <header id="siteHeader" class="border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Logotyp -->
-      <button onclick="scrollToTop()" class="flex items-center gap-3 group text-left">
-        <div class="w-8 h-8 rounded-full border border-cinema-gold/60 flex items-center justify-center bg-cinema-gold/10 group-hover:bg-cinema-gold/20 transition">
+      <!-- Aktivt årtal -->
+      <button onclick="scrollToTop()" class="flex items-center gap-3 group text-left" aria-label="Till toppen">
+        <div class="w-8 h-8 rounded-full border border-cinema-gold/60 flex items-center justify-center bg-cinema-gold/10 group-hover:bg-cinema-gold/20 transition shrink-0">
           <span class="w-2.5 h-2.5 rounded-full bg-cinema-gold shadow-[0_0_12px_#d4af37]"></span>
         </div>
-        <div>
-          <span class="font-serif text-xl sm:text-2xl tracking-[0.22em] text-cinema-ivory font-semibold block leading-none">LUMIÈRE</span>
-          <span class="font-mono text-[10px] tracking-[0.25em] text-cinema-gold/80 uppercase hidden sm:block mt-0.5">Arkiv 1950–2026</span>
-        </div>
+        <span id="shortlistYear" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-cinema-ivory leading-none lining-nums" style="font-variant-numeric: lining-nums;">1966</span>
       </button>
 
       <!-- Vy-växlare -->
@@ -259,14 +256,6 @@
   <!-- KORTLISTA FÖR VALT ÅRTAL (Alla 10 filmer synliga samtidigt i en bild) -->
   <section id="yearShortlistBar" class="relative z-20 bg-cinema-surface border-b border-cinema-gold/25">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2 h-2 rounded-full bg-cinema-gold shadow-[0_0_8px_#d4af37] shrink-0"></span>
-          <span id="shortlistYear" class="font-serif text-2xl sm:text-3xl font-semibold text-cinema-ivory leading-none lining-nums" style="font-variant-numeric: lining-nums;">1966</span>
-        </div>
-        <span class="font-mono text-[10px] text-cinema-muted hidden sm:inline">Klicka på en film för detaljer och streaminglänkar</span>
-      </div>
-
       <!-- En enda lodrät rad med alla 10 filmer (#1–#10) -->
       <div id="shortlistItems" class="flex flex-col gap-1.5">
         <!-- Genereras via JS -->
