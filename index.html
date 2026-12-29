@@ -423,23 +423,23 @@
   </div>
 
   <!-- 4. VISNINGSRUMMET (DETALJMODAL) -->
-  <div id="filmModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md touch-none overscroll-none">
-    <div class="relative w-full max-w-[460px] max-h-[94dvh] overflow-hidden bg-cinema-surface border border-white/15 rounded-3xl shadow-2xl animate-fade-up flex flex-col">
+  <div id="filmModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 sm:p-5 bg-black/85 backdrop-blur-md touch-none overscroll-none">
+    <div class="relative w-full max-w-[460px] max-h-[94dvh] overflow-hidden bg-cinema-surface border border-white/15 rounded-2xl shadow-2xl animate-fade-up flex flex-col">
       <!-- Stängknapp -->
       <button onclick="closeFilmModal()" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/90 border border-white/15 flex items-center justify-center text-cinema-ivory transition" aria-label="Stäng">
         ✕
       </button>
 
       <div class="overflow-hidden flex-1 flex flex-col">
-        <!-- Affisch i modalen (exakt samma 20:17-format som i skrollistan) -->
-        <div id="modalPosterWrap" class="w-full aspect-[20/17] shrink-0 bg-cinema-black overflow-hidden relative rounded-t-3xl">
+        <!-- Affisch i modalen (exakt samma 20:17-format och bredd som i skrollistan) -->
+        <div id="modalPosterWrap" class="w-full aspect-[20/17] shrink-0 bg-cinema-black overflow-hidden relative rounded-t-2xl">
           <!-- Procedural SVG affisch -->
         </div>
 
         <!-- Innehåll -->
-        <div class="p-3.5 sm:p-5 flex flex-col justify-between">
+        <div class="p-5 sm:p-6 flex flex-col justify-between">
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 sm:mb-2 font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase">
               <span id="modalYearText" class="text-cinema-gold">1966</span>
               <div class="flex items-center gap-2 text-cinema-muted">
                 <span id="modalGenre">Drama</span>
@@ -449,18 +449,18 @@
             </div>
 
             <h3 id="modalTitle" class="font-serif text-2xl sm:text-3xl text-cinema-ivory font-semibold leading-tight">Persona</h3>
-            <p class="mt-0.5 sm:mt-1 text-xs sm:text-sm text-cinema-goldLight font-medium">
+            <p class="mt-1 text-xs sm:text-sm text-cinema-goldLight font-medium">
               Regi: <span id="modalDirector" class="text-cinema-ivory">Ingmar Bergman</span>
             </p>
 
-            <p id="modalDesc" class="mt-2.5 sm:mt-3 text-sm sm:text-base text-cinema-ivory/85 font-serif italic leading-snug border-l-2 border-cinema-gold/60 pl-3.5 sm:pl-4 line-clamp-3">
+            <p id="modalDesc" class="mt-3.5 sm:mt-4 text-sm sm:text-base text-cinema-ivory/85 font-serif italic leading-relaxed border-l-2 border-cinema-gold/60 pl-4">
               <!-- Poetisk svensk beskrivning -->
             </p>
           </div>
 
           <!-- Streama eller hyr filmen -->
-          <div class="mt-3 pt-3 sm:mt-4 sm:pt-3.5 border-t border-white/10">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 sm:mb-2">
+          <div class="mt-4 pt-4 border-t border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <span class="font-mono text-[10px] tracking-[0.22em] text-cinema-gold uppercase">Streama eller hyr filmen</span>
             </div>
             <div id="modalStreamingLinks" class="flex flex-nowrap items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar" style="touch-action: pan-x;">
@@ -469,8 +469,8 @@
           </div>
 
           <!-- Lägg till i Min Repertoar -->
-          <div class="mt-3 pt-3 sm:mt-4 sm:pt-3.5 border-t border-white/10 flex items-center justify-end">
-            <button id="modalRepertoireBtn" onclick="toggleCurrentModalRepertoire()" class="px-5 py-2 sm:py-2.5 rounded-full bg-cinema-gold hover:bg-cinema-goldLight text-cinema-black font-medium text-xs uppercase tracking-wider transition flex items-center gap-2">
+          <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-end">
+            <button id="modalRepertoireBtn" onclick="toggleCurrentModalRepertoire()" class="px-5 py-2.5 rounded-full bg-cinema-gold hover:bg-cinema-goldLight text-cinema-black font-medium text-xs uppercase tracking-wider transition flex items-center gap-2">
               <!-- Text sätts via JS -->
             </button>
           </div>
@@ -2157,7 +2157,7 @@
       return `
         <article
           onclick="openFilmModal('${film.id}')"
-          class="film-card cursor-pointer rounded-3xl overflow-hidden bg-cinema-card border border-white/10 grid grid-cols-1 lg:grid-cols-12"
+          class="film-card cursor-pointer rounded-2xl overflow-hidden bg-cinema-card border border-white/10 grid grid-cols-1 lg:grid-cols-12"
         >
           <div class="lg:col-span-6 relative aspect-[20/17] bg-cinema-black overflow-hidden">
             ${renderPosterSVG(film, false, 340, 400)}
