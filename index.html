@@ -216,7 +216,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <!-- Aktivt årtal / aktivt sökfilter -->
       <button onclick="scrollToTop()" class="flex items-center group text-left min-w-0 flex-1 md:flex-initial" aria-label="Till toppen">
-        <span id="shortlistYear" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-cinema-ivory group-hover:text-cinema-goldLight transition leading-none lining-nums truncate" style="font-variant-numeric: lining-nums;">1966</span>
+        <span id="shortlistYear" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-cinema-ivory group-hover:text-cinema-goldLight transition leading-none lining-nums truncate" style="font-variant-numeric: lining-nums;">1988</span>
       </button>
 
       <!-- Vy-växlare -->
@@ -324,8 +324,8 @@
       <!-- Filmårets sammanfattning -->
       <div class="mb-8 pb-6 border-b border-white/10">
         <div class="mb-2.5">
-          <span id="yearEraDecade" class="block font-mono text-xs tracking-[0.22em] text-cinema-gold uppercase">FILMÅRET 1966</span>
-          <span id="yearEraSubtitle" class="block font-mono text-[11px] tracking-[0.18em] text-cinema-muted uppercase mt-1">MODERNISM, POLITISK SKÄRPA &amp; SPAGHETTIVÄSTERN</span>
+          <span id="yearEraDecade" class="block font-mono text-xs tracking-[0.22em] text-cinema-gold uppercase">FILMÅRET 1988</span>
+          <span id="yearEraSubtitle" class="block font-mono text-[11px] tracking-[0.18em] text-cinema-muted uppercase mt-1">JAPANSK ANIMATIONS GULDÅR &amp; ACTIONKLASSIKER</span>
         </div>
         <p id="yearEditorialText" class="text-base sm:text-lg text-cinema-muted max-w-xl leading-relaxed font-light italic font-serif">
           <!-- Filmårets redaktionella sammanfattning -->
@@ -385,7 +385,7 @@
         <div class="p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase">
-              <span id="modalYearText" class="text-cinema-gold">1966</span>
+              <span id="modalYearText" class="text-cinema-gold">1988</span>
               <div class="flex items-center gap-2 text-cinema-muted">
                 <span id="modalGenre">Drama</span>
                 <span class="text-white/25">•</span>
@@ -1919,7 +1919,7 @@
     const FILMS_BY_ID = new Map(ALL_FILMS.map(f => [f.id, f]));
 
     let state = {
-      activeYear: 1966,
+      activeYear: 1988,
       viewMode: 'year', // 'year' | 'archive'
       searchQuery: '',
       decadeFilter: 'all',
