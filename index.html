@@ -214,13 +214,13 @@
   <!-- Fast toppnavigering (alltid överst, inget syns över eller genom den) -->
   <header id="siteHeader" class="border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Aktivt årtal -->
-      <button onclick="scrollToTop()" class="flex items-center group text-left" aria-label="Till toppen">
-        <span id="shortlistYear" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-cinema-ivory group-hover:text-cinema-goldLight transition leading-none lining-nums" style="font-variant-numeric: lining-nums;">1966</span>
+      <!-- Aktivt årtal / aktivt sökfilter -->
+      <button onclick="scrollToTop()" class="flex items-center group text-left min-w-0 flex-1 md:flex-initial" aria-label="Till toppen">
+        <span id="shortlistYear" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-cinema-ivory group-hover:text-cinema-goldLight transition leading-none lining-nums truncate" style="font-variant-numeric: lining-nums;">1966</span>
       </button>
 
       <!-- Vy-växlare -->
-      <nav class="hidden md:flex items-center bg-white/5 p-1 rounded-full border border-white/10">
+      <nav class="hidden md:flex items-center bg-white/5 p-1 rounded-full border border-white/10 shrink-0">
         <button id="navYearView" onclick="setViewMode('year')" class="px-4 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase transition bg-cinema-gold text-cinema-black">
           Årsvy
         </button>
@@ -230,7 +230,7 @@
       </nav>
 
       <!-- Höger kontroller: Sök, Slumpa, Repertoar -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <button onclick="focusSearch()" title="Sök bland 770 filmer" class="p-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-cinema-ivory/80 hover:text-cinema-gold transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
@@ -3185,10 +3185,48 @@
     // =========================================================================
     // 8. RENDERING: KORTLISTA, ÅRSVY & ARKIVVY
     // =========================================================================
+    function updateHeaderTitle() {
+      const el = document.getElementById('shortlistYear');
+      if (!el) return;
+
+      const baseCls = 'font-serif font-semibold tracking-tight text-cinema-ivory group-hover:text-cinema-goldLight transition leading-none lining-nums truncate';
+      let label = String(state.activeYear);
+      let sizeCls = 'text-3xl sm:text-4xl';
+
+      if (state.viewMode === 'archive') {
+        const parts = [];
+        if (state.decadeFilter !== 'all') {
+          parts.push(state.decadeFilter === '2020' ? '2020–2026' : `${state.decadeFilter}-talet`);
+        }
+        if (state.genreFilter !== 'all') {
+          parts.push(state.genreFilter);
+        }
+        if (state.streamingFilter !== 'all') {
+          const svcName = STREAMING_SERVICES[state.streamingFilter]?.name || state.streamingFilter;
+          parts.push(svcName);
+        }
+        const q = state.searchQuery.trim();
+        if (q) {
+          parts.push(`“${q}”`);
+        }
+
+        if (parts.length > 0) {
+          label = parts.join(' · ');
+          sizeCls = label.length <= 13 ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-2xl';
+        } else {
+          label = 'Arkiv';
+          sizeCls = 'text-2xl sm:text-3xl';
+        }
+      }
+
+      el.textContent = label;
+      el.title = label;
+      el.className = `${baseCls} ${sizeCls}`;
+    }
+
     function renderYearShortlist(year, films) {
-      const yearEl = document.getElementById('shortlistYear');
+      updateHeaderTitle();
       const listEl = document.getElementById('shortlistItems');
-      if (yearEl) yearEl.textContent = year;
       if (!listEl) return;
 
       listEl.innerHTML = films.map(film => {
@@ -3373,6 +3411,7 @@
     }
 
     function renderArchiveView() {
+      updateHeaderTitle();
       const filtered = getFilteredArchiveFilms();
       const countEl = document.getElementById('archiveCount');
       const gridEl = document.getElementById('archiveGrid');
